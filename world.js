@@ -212,6 +212,7 @@ createTree(16, 3, 1.5);
 // MINIATURE HOUSES
 // ─────────────────────────
 
+const houses = [];
 function createHouse(x, z, size, roofColor) {
 
     const house = new THREE.Group();
@@ -282,6 +283,7 @@ function createHouse(x, z, size, roofColor) {
     house.rotation.y = x < 0 ? 0.25 : -0.25;
 
     scene.add(house);
+    houses.push(house);
 }
 
 createHouse(-9, -1, 1, 0xd98b64);
@@ -622,3 +624,251 @@ window.addEventListener("resize", resize);
 resize();
 
 animate();
+
+// ─────────────────────────
+// VILLAGE DECORATIONS
+// ─────────────────────────
+
+function decorateVillage() {
+
+    // Move the title slightly higher
+
+    document.querySelector(".menu").style.bottom =
+        "min(8vh, 75px)";
+
+
+    // ─────────────────────────
+    // WINDING SANDY PATH
+    // ─────────────────────────
+
+    const bend = z => 1.3 * Math.sin(z * 0.4);
+
+    const points = [];
+    const faces = [];
+
+    for (let i = 0; i <= 100; i++) {
+
+        const z = i * 0.25 - 4;
+
+        const width = 0.8 + i * 0.016;
+
+        points.push(
+            bend(z) - width, 0.012, z,
+            bend(z) + width, 0.012, z
+        );
+
+        const n = i * 2;
+
+        if (i) {
+            faces.push(
+                n-2, n, n-1,
+                n-1, n, n+1
+            );
+        }
+    }
+
+    const road = new THREE.BufferGeometry();
+
+    road.setAttribute(
+        "position",
+        new THREE.Float32BufferAttribute(points, 3)
+    );
+
+    road.setIndex(faces);
+
+    road.computeVertexNormals();
+
+    const path = new THREE.Mesh(
+        road,
+        material(0xf2c789)
+    );
+
+    path.receiveShadow = true;
+
+    scene.add(path);
+
+
+    // ─────────────────────────
+    // MOVE FLOWERS OFF THE PATH
+    // ─────────────────────────
+
+    for (const item of scene.children) {
+
+        if (!item.isGroup ||
+            item.children.length !== 7) continue;
+
+        const p = item.position;
+
+        if (Math.abs(p.x - bend(p.z)) < 1.8) {
+
+            p.x += p.x < bend(p.z) ? -2 : 2;
+        }
+    }
+
+
+    // ─────────────────────────
+    // GOLDEN FRUIT TREES
+    // ─────────────────────────
+
+    for (const tree of trees) {
+
+        const fruits = [
+            [-0.67, 1.7, 0.83],
+            [0.48, 2, 0.84],
+            [0.08, 2.44, 0.82]
+        ];
+
+        for (const [x, y, z] of fruits) {
+
+            // Fruit
+
+            sphere(
+                tree,
+                x, y, z,
+                0.15,
+                0xff983e
+            );
+
+            // Little leaf
+
+            const leaf = sphere(
+                tree,
+                x + 0.07,
+                y + 0.15,
+                z,
+                0.1,
+                0x38794c
+            );
+
+            leaf.scale.y = 0.45;
+        }
+    }
+
+
+    // ─────────────────────────
+    // DECORATE THE HOUSES
+    // ─────────────────────────
+
+    for (const home of houses) {
+
+        // Rounded arch above door
+
+        const arch = sphere(
+            home,
+            0, 1.04, 0.97,
+            0.275,
+            0x965c3d
+        );
+
+        arch.scale.z = 0.15;
+
+        // Sandstone doorstep
+
+        box(
+            home,
+            0, 0.05, 1.16,
+            0.88, 0.1, 0.45,
+            0xe7ba89
+        );
+
+        for (const x of [-0.75, 0.75]) {
+
+            // Teal window shutters
+
+            for (const side of [-1, 1]) {
+
+                box(
+                    home,
+                    x + side * 0.27,
+                    0.92,
+                    1,
+                    0.12, 0.46, 0.08,
+                    0x367f78
+                );
+            }
+
+            // Window sill
+
+            box(
+                home,
+                x, 0.66, 1,
+                0.62, 0.08, 0.19,
+                0xffebbd
+            );
+
+            // Terracotta flowerpot
+
+            sphere(
+                home,
+                x, 0.19, 1.21,
+                0.21,
+                0xce6947
+            );
+
+            // Pot rim
+
+            const rim = sphere(
+                home,
+                x, 0.35, 1.21,
+                0.22,
+                0xe58a56
+            );
+
+            rim.scale.y = 0.27;
+
+            // Little plants
+
+            for (const k of [-1, 0, 1]) {
+
+                const plant = sphere(
+                    home,
+                    x + k * 0.11,
+                    0.49,
+                    1.21,
+                    0.096,
+                    0x528f52
+                );
+
+                plant.scale.y = 1.6;
+            }
+        }
+    }
+
+
+    // ─────────────────────────
+    // WOODEN FENCES
+    // ─────────────────────────
+
+    for (const side of [-1, 1]) {
+
+        // Vertical fence posts
+
+        for (let i = 0; i < 6; i++) {
+
+            box(
+                scene,
+                side * (8 + i),
+                0.38,
+                9,
+                0.17, 0.76, 0.17,
+                0xad6940
+            );
+        }
+
+        // Horizontal wooden rails
+
+        for (const y of [0.24, 0.55]) {
+
+            box(
+                scene,
+                side * 10.5,
+                y,
+                9.1,
+                5.2, 0.13, 0.1,
+                0xd99658
+            );
+        }
+    }
+}
+
+decorateVillage();

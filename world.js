@@ -1,6 +1,8 @@
 import * as THREE from
 "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 
+import { createJesus } from "./characters.js";
+
 // ─────────────────────────
 // CREATE OUR WORLD
 // ─────────────────────────
@@ -540,11 +542,27 @@ renderer.domElement.addEventListener(
 // ANIMATE THE WORLD
 // ─────────────────────────
 
+// ─────────────────────────
+// ADD JESUS TO THE VILLAGE
+// ─────────────────────────
+
+const jesus = createJesus();
+
+jesus.position.set(4.2, 0, 7);
+
+jesus.scale.setScalar(1.15);
+
+jesus.rotation.y = -0.25;
+
+scene.add(jesus);
+
 function animate() {
 
     requestAnimationFrame(animate);
 
     const time = clock.getElapsedTime();
+
+    jesus.userData.update(time);
 
     // Trees gently sway
 

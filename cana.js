@@ -479,7 +479,7 @@ function resizeWedding() {
 
     // Position the wedding above dialogue
 
-    const shift = viewHeight * 0.13;
+    const shift = viewHeight * 0.075;
 
     camera.left = -viewWidth / 2;
 
@@ -987,94 +987,236 @@ for (let i = 0; i <= 200; i++) {
     // CONNECT 3D OBJECTS TO STORY
     // ─────────────────────────
 
+    // ─────────────────────────
+// CHARACTER IDENTIFICATION
+// ─────────────────────────
+
+const characterNames = [
+
+    "Mary",
+    "Jesus",
+    "Servant",
+    "Steward"
+];
+
+const characterColors = [
+
+    "#a8dff5",
+    "#f3b58d",
+    "#b7dfa5",
+    "#d9b9ed"
+];
+
+
+// Create permanent name tags
+
+const characterLabels = characterNames.map(
+    (name, index) => {
+
+        const tag = document.createElement("span");
+
+        tag.className = "character-label";
+
+        tag.textContent = name;
+
+        tag.style.background =
+            characterColors[index];
+
+        return tag;
+    }
+);
+
+
+// Position each tag above its character
+
+function updateLabels() {
+
+    camera.updateMatrixWorld();
+
+    actors.forEach((actor, index) => {
+
+        const position = actor.position.clone();
+
+        position.y += 2.95 * actor.scale.x;
+
+        position.project(camera);
+
+        const tag = characterLabels[index];
+
+        tag.style.left =
+            ((position.x + 1) / 2 * 100) + "%";
+
+        tag.style.top =
+            ((1 - position.y) / 2 * 100) + "%";
+    });
+}
+
+window.addEventListener(
+    "resize",
+    updateLabels
+);
+
+box.addEventListener("close", () => {
+
+    window.removeEventListener(
+        "resize",
+        updateLabels
+    );
+
+}, { once: true });
     const ray = new T.Raycaster();
 
     let targets = [];
 
-    function sync() {
+    // ─────────────────────────
+// UPDATE CHARACTER INTERACTIONS
+// ─────────────────────────
 
-        if (!canvas.isConnected) {
+function sync() {
 
-            box.prepend(canvas);
-        }
+    // Restore the 3D environment
 
-        const buttons = [
-            ...box.querySelectorAll("div button")
-        ];
+    if (!canvas.isConnected) {
 
-        const label =
-            buttons[0]?.textContent || "";
-
-
-        // Determine who to click
-
-        const id =
-
-            /Mary/.test(label) ? 0 :
-
-            /Jesus/.test(label) ? 1 :
-
-            /servant/.test(label) ? 2 :
-
-            /cup/.test(label) ? 3 :
-
-            -1;
-
-
-        const filling = buttons.length === 6;
-
-        targets = [];
-
-
-        // Highlight the next character
-
-        actors.forEach((a, i) => {
-
-            a.scale.setScalar(
-                i === id ? 1.1 : 1
-            );
-
-            if (i === id) {
-
-                targets.push([
-                    a,
-                    buttons[0]
-                ]);
-            }
-        });
-
-
-        // Update water jars
-
-        jars.forEach((jar, i) => {
-
-            const full = filling
-
-                ? buttons[i].disabled
-
-                : /cup/.test(label);
-
-
-            water[i].material.color.set(
-
-                full
-                    ? 0x3ebbe6
-                    : 0x705446
-            );
-
-
-            if (filling && !full) {
-
-                targets.push([
-                    jar,
-                    buttons[i]
-                ]);
-            }
-        });
-
-        renderer.render(scene, camera);
+        box.prepend(canvas);
     }
 
+
+    // Restore the name tags
+
+    characterLabels.forEach(tag => {
+
+        if (!tag.isConnected) {
+
+            box.appendChild(tag);
+        }
+    });
+
+
+    // Get available response buttons
+
+    const buttons = [
+
+        ...box.querySelectorAll(
+            ".cana-choices button"
+        )
+    ];
+
+    const label =
+        buttons[0]?.textContent || "";
+
+
+    // ─────────────────────────
+    // WHO IS CURRENTLY SPEAKING?
+    // ─────────────────────────
+
+    const currentSpeaker =
+
+        box.querySelector(".cana-name")
+            ?.textContent.trim() || "";
+
+    const speakerID =
+
+        characterNames.indexOf(currentSpeaker);
+
+
+    // ─────────────────────────
+    // WHO CAN BE CLICKED NEXT?
+    // ─────────────────────────
+
+    const nextID =
+
+        /Mary/.test(label) ? 0 :
+
+        /Jesus/.test(label) ? 1 :
+
+        /servant/.test(label) ? 2 :
+
+        /cup/.test(label) ? 3 :
+
+        -1;
+
+
+    const filling = buttons.length === 6;
+
+    targets = [];
+
+
+    // ─────────────────────────
+    // UPDATE CHARACTERS
+    // ─────────────────────────
+
+    actors.forEach((actor, index) => {
+
+        const speaking = index === speakerID;
+
+        // Only enlarge the current speaker
+
+        actor.scale.setScalar(
+
+            speaking ? 1.08 : 1
+        );
+
+
+        // Highlight their name tag
+
+        characterLabels[index]
+            .classList.toggle(
+                "speaking",
+                speaking
+            );
+
+
+        // Keep the next character clickable
+
+        if (index === nextID) {
+
+            targets.push([
+                actor,
+                buttons[0]
+            ]);
+        }
+    });
+
+
+    // Update positions of name tags
+
+    updateLabels();
+
+
+    // ─────────────────────────
+    // UPDATE WATER JARS
+    // ─────────────────────────
+
+    jars.forEach((jar, index) => {
+
+        const full = filling
+
+            ? buttons[index].disabled
+
+            : /cup/.test(label);
+
+
+        water[index].material.color.set(
+
+            full
+                ? 0x3ebbe6
+                : 0x705446
+        );
+
+
+        if (filling && !full) {
+
+            targets.push([
+                jar,
+                buttons[index]
+            ]);
+        }
+    });
+
+
+    renderer.render(scene, camera);
+}
 
     // ─────────────────────────
     // FIND CLICKED OBJECT

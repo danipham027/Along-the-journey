@@ -829,33 +829,16 @@ function showChapterPreview(chapter) {
 
 function enterChapter(chapter) {
 
-    worldMap.hidden = true;
+    if (typeof window[chapter.id + "Scene"] === "function") {
 
-    startDialogue([
+        worldMap.hidden = true;
 
-        {
-            name: "Narrator",
-            text: chapter.title + " — " + chapter.reference
-        },
+        window[chapter.id + "Scene"]();
 
-        {
-            name: "Narrator",
-            text: chapter.description
-        },
+    } else {
 
-        {
-            name: "Reflect",
-            text: chapter.question,
-
-            choices: [
-
-                {
-                    text: "Return to map",
-                    action: showWorldMap
-                }
-            ]
-        }
-    ]);
+        showWorldMap();
+    }
 }
 
 

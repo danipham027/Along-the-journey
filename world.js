@@ -563,6 +563,31 @@ function animate() {
     const time = clock.getElapsedTime();
 
     jesus.userData.update(time);
+    const talking =
+    document.body.classList.contains("talking");
+
+const targetRotation = talking ? 0 : -0.25;
+
+jesus.rotation.y +=
+    (targetRotation - jesus.rotation.y) * 0.08;
+
+const targetPosition = talking ? 0 : 4.2;
+
+jesus.position.x +=
+    (targetPosition - jesus.position.x) * 0.06;
+
+const targetDepth = talking ? -1 : 7;
+
+jesus.position.z +=
+    (targetDepth - jesus.position.z) * 0.06;
+
+const targetSize = talking ? 1.55 : 1.15;
+
+const newSize =
+    jesus.scale.x +
+    (targetSize - jesus.scale.x) * 0.06;
+
+jesus.scale.setScalar(newSize);
 
     // Trees gently sway
 
@@ -890,3 +915,58 @@ function decorateVillage() {
 }
 
 decorateVillage();
+
+// ─────────────────────────
+// CLICKABLE JESUS
+// ─────────────────────────
+
+function findJesus(event) {
+
+    const rect = renderer.domElement
+        .getBoundingClientRect();
+
+    mouse.x =
+        ((event.clientX - rect.left) / rect.width)
+        * 2 - 1;
+
+    mouse.y =
+        -((event.clientY - rect.top) / rect.height)
+        * 2 + 1;
+
+    raycaster.setFromCamera(mouse, camera);
+
+    const hits = raycaster.intersectObject(
+        jesus,
+        true
+    );
+
+    return hits.length > 0;
+}
+
+
+// Change cursor when hovering over Jesus
+
+renderer.domElement.addEventListener(
+    "pointermove",
+    event => {
+
+        if (findJesus(event)) {
+
+            renderer.domElement.style.cursor = "pointer";
+        }
+    }
+);
+
+
+// Start conversation when clicked
+
+renderer.domElement.addEventListener(
+    "click",
+    event => {
+
+        if (findJesus(event)) {
+
+            window.talkToJesus();
+        }
+    }
+);

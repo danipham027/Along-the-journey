@@ -6,12 +6,7 @@ const popupText = document.getElementById("popup-text");
 
 function startGame() {
 
-    popupTitle.textContent = "Welcome, traveler!";
-
-    popupText.textContent =
-        "Your journey begins in Cana, where a wedding celebration is about to take an unexpected turn...";
-
-    popup.showModal();
+    window.talkToJesus();
 }
 
 function showAbout() {

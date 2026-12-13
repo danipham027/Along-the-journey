@@ -50,7 +50,35 @@
         <button onclick="closePopup()">Okay!</button>
     </dialog>
 
+    <!-- CHARACTER DIALOGUE SYSTEM -->
+
+<section id="dialogue-container" hidden>
+
+    <div class="dialogue-box">
+
+        <div id="character-name">
+            Jesus
+        </div>
+
+        <button id="close-dialogue"
+                aria-label="Close dialogue">
+            ×
+        </button>
+
+        <p id="dialogue-text"></p>
+
+        <button id="next-dialogue"
+                aria-label="Continue dialogue">
+            ▼
+        </button>
+
+    </div>
+
+    <div id="dialogue-choices"></div>
+
+</section>
     <script src="script.js"></script>
+    <script src="dialogue.js"></script>
     <script type="module" src="world.js"></script>
 
 </body>

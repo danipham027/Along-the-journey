@@ -443,7 +443,7 @@ async function wedding(box) {
     // ─────────────────────────
     // SCENE AND CAMERA
     // ─────────────────────────
-
+const scene = new T.Scene();
  const camera = new T.OrthographicCamera(
     -10, 10, 6, -6, 0.1, 100
 );

@@ -506,3 +506,404 @@ body.talking .menu {
         min-width: 130px;
     }
 }
+
+/* ═══════════════════════════════
+   FULL SCREEN CHAPTER SYSTEM
+═══════════════════════════════ */
+
+dialog.cana-fullscreen[open] {
+
+    position: fixed;
+
+    inset: 0;
+
+    width: 100vw !important;
+    height: 100dvh !important;
+
+    max-width: none !important;
+    max-height: none !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    border: none;
+    border-radius: 0;
+
+    background: #edc28d;
+
+    overflow: hidden;
+
+    color: #674831;
+}
+
+dialog.cana-fullscreen::backdrop {
+    background: #edc28d;
+    backdrop-filter: none;
+}
+
+
+/* ─────────────────────────
+   FULL SCREEN 3D CANVAS
+───────────────────────── */
+
+.cana-fullscreen canvas {
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100% !important;
+    height: 100% !important;
+
+    margin: 0 !important;
+
+    border-radius: 0 !important;
+
+    display: block;
+
+    z-index: 1;
+}
+
+
+/* ─────────────────────────
+   CHAPTER TITLE
+───────────────────────── */
+
+.cana-title {
+
+    position: absolute;
+
+    top: 22px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    background: #fff8e7;
+
+    border: 4px solid #fffdf4;
+    border-radius: 28px;
+
+    padding: 12px 35px;
+
+    box-shadow:
+        0 6px 0 #c89e6d,
+        0 12px 20px #68462425;
+
+    z-index: 5;
+
+    text-align: center;
+
+    pointer-events: none;
+}
+
+.cana-title h2 {
+
+    font-family: 'Fredoka', sans-serif;
+
+    font-size: 26px;
+    font-weight: 600;
+
+    color: #714e39;
+
+    margin: 0;
+}
+
+.cana-title span {
+
+    display: block;
+
+    font-size: 15px;
+
+    margin-top: 3px;
+
+    color: #a47c55;
+}
+
+
+/* ─────────────────────────
+   RETURN TO MAP
+───────────────────────── */
+
+.cana-map-button {
+
+    position: absolute;
+
+    top: 25px;
+    left: 28px;
+
+    width: auto;
+
+    margin: 0;
+
+    padding: 12px 24px;
+
+    background: #fff8e7;
+
+    font-size: 19px;
+
+    z-index: 10;
+
+    box-shadow:
+        0 5px 0 #d0a875,
+        0 8px 15px #68462420;
+}
+
+
+/* ─────────────────────────
+   DIALOGUE AREA
+───────────────────────── */
+
+.cana-dialogue {
+
+    position: absolute;
+
+    bottom: 4%;
+
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    width: min(850px, 90vw);
+
+    max-height: 38dvh;
+
+    overflow: auto;
+
+    padding: 30px 12px 14px;
+
+    z-index: 10;
+
+    animation: canaDialogueAppear 0.3s ease-out;
+}
+
+
+/* Cream dialogue bubble */
+
+.cana-bubble {
+
+    position: relative;
+
+    background: #fff9e9;
+
+    border: 5px solid #fffef8;
+
+    border-radius: 38px;
+
+    padding: 35px 40px 22px;
+
+    box-shadow:
+        0 8px 0 #ddc69d,
+        0 14px 25px #68462430;
+
+    text-align: left;
+}
+
+
+/* Character name tag */
+
+.cana-name {
+
+    position: absolute;
+
+    top: -24px;
+    left: 30px;
+
+    padding: 8px 28px;
+
+    border: 4px solid #fff9e9;
+
+    border-radius: 30px;
+
+    background: #ffca85;
+
+    color: #64432d;
+
+    font-size: 22px;
+
+    font-weight: 600;
+
+    transform: rotate(-3deg);
+
+    box-shadow: 0 4px 0 #cc9862;
+}
+
+
+/* Dialogue text */
+
+.cana-bubble p {
+
+    margin: 0 !important;
+
+    font-family: 'Nunito', sans-serif;
+
+    font-size: clamp(17px, 1.6vw, 23px) !important;
+
+    font-weight: 700;
+
+    line-height: 1.5;
+
+    color: #684a35;
+
+    text-align: left;
+}
+
+
+/* Adapted dialogue label */
+
+.cana-credit {
+
+    display: block;
+
+    font-size: 12px;
+
+    font-weight: 400;
+
+    color: #947959;
+
+    margin-top: 10px;
+
+    text-align: right;
+}
+
+
+/* ─────────────────────────
+   INTERACTIVE CHOICES
+───────────────────────── */
+
+.cana-choices {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    justify-content: center;
+
+    gap: 12px;
+
+    margin-top: 22px;
+}
+
+.cana-choices button {
+
+    width: auto;
+
+    margin: 0;
+
+    padding: 11px 25px;
+
+    font-size: 19px;
+
+    background: #ffda82;
+
+    border: 4px solid #fff8e7;
+
+    border-radius: 40px;
+
+    box-shadow:
+        0 5px 0 #d49e4e,
+        0 8px 12px #68462420;
+}
+
+.cana-choices button:hover {
+
+    background: #ffe7a8;
+
+    transform: translateY(-4px) scale(1.04);
+}
+
+.cana-choices button:disabled {
+
+    background: #a8dff5;
+
+    cursor: default;
+
+    box-shadow: 0 5px 0 #82b9cf;
+
+    transform: none;
+}
+
+
+/* ─────────────────────────
+   ANIMATION
+───────────────────────── */
+
+@keyframes canaDialogueAppear {
+
+    from {
+
+        opacity: 0;
+
+        transform: translate(-50%, 20px);
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translate(-50%, 0);
+    }
+}
+
+
+/* ─────────────────────────
+   SMALLER SCREENS
+───────────────────────── */
+
+@media (max-width: 700px) {
+
+    .cana-title {
+
+        top: 15px;
+
+        padding: 8px 15px;
+    }
+
+    .cana-title h2 {
+        font-size: 18px;
+    }
+
+    .cana-title span {
+        font-size: 12px;
+    }
+
+    .cana-map-button {
+
+        top: 15px;
+        left: 8px;
+
+        font-size: 14px;
+
+        padding: 8px 12px;
+    }
+
+    .cana-dialogue {
+
+        bottom: 2%;
+
+        width: 96vw;
+
+        max-height: 43dvh;
+    }
+
+    .cana-bubble {
+
+        padding: 25px 20px 15px;
+
+        border-radius: 24px;
+    }
+
+    .cana-name {
+
+        font-size: 17px;
+
+        padding: 7px 18px;
+    }
+
+    .cana-choices button {
+
+        font-size: 15px;
+
+        padding: 8px 13px;
+    }
+}

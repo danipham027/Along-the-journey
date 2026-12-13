@@ -7,6 +7,7 @@
 window.canaScene = function () {
 
     const box = document.createElement("dialog");
+    box.classList.add("cana-fullscreen");
 
     box.style.width = "min(620px,94vw)";
     box.style.maxHeight = "90dvh";
@@ -35,72 +36,127 @@ window.canaScene = function () {
     // CHAPTER DIALOGUE SYSTEM
     // ─────────────────────────
 
-    function say(name, words, choices) {
+    // ─────────────────────────
+// FULL SCREEN DIALOGUE
+// ─────────────────────────
 
-        box.innerHTML = `
+function say(name, words, choices) {
 
-            <small>
-                🍇 CANA · JOHN 2:1–11 · Adapted dialogue
-            </small>
+    // Individual character colors
 
-            <hr style="
-                margin:16px;
-                border:1px dashed #dfbd87;
-            ">
+    const nameColors = {
 
-            <h2>${name}</h2>
+        "Mary": "#a8dff5",
 
-            <p aria-live="polite">
-                ${words}
-            </p>
+        "Jesus": "#f3b58d",
 
-            <div style="
-                display:flex;
-                flex-wrap:wrap;
-                justify-content:center;
-                gap:14px;
-            "></div>
+        "Servant": "#b7dfa5",
 
-            <button style="
-                font-size:16px;
-                padding:8px;
-                width:145px;
-                background:#fff1cf;
-            ">
-                ← Map
-            </button>
-        `;
+        "Steward": "#d9b9ed",
 
-        box.querySelector("button").onclick = () => {
+        "Narrator": "#ffd88c",
+
+        "Your reflection": "#f6bdce",
+
+        "Reading the sign": "#ffdc98"
+    };
+
+    const color =
+        nameColors[name] || "#ffca85";
+
+
+    // Build the dialogue interface
+
+    box.innerHTML = `
+
+        <header class="cana-title">
+
+            <h2>The Wedding at Cana</h2>
+
+            <span>John 2:1–11</span>
+
+        </header>
+
+
+        <button class="cana-map-button">
+
+            ← Map
+
+        </button>
+
+
+        <section class="cana-dialogue">
+
+            <article class="cana-bubble">
+
+                <span
+                    class="cana-name"
+                    style="background:${color}">
+
+                    ${name}
+
+                </span>
+
+
+                <p aria-live="polite">
+
+                    ${words}
+
+                </p>
+
+
+                <small class="cana-credit">
+
+                    ${
+                        name === "Reading the sign"
+                        ? "Interpretation · John 2:9–11"
+                        : name === "Your reflection"
+                        ? "Your response"
+                        : "Adapted dialogue · John 2"
+                    }
+
+                </small>
+
+            </article>
+
+
+            <div class="cana-choices"></div>
+
+        </section>
+    `;
+
+
+    // Return to map
+
+    box.querySelector(".cana-map-button")
+        .onclick = () => {
 
             box.close();
         };
 
-        const row = box.querySelector("div");
 
-        for (const [label, action] of choices) {
+    // Create the response buttons
 
-            const b = document.createElement("button");
+    const row =
+        box.querySelector(".cana-choices");
 
-            b.textContent = label;
+    for (const [label, action] of choices) {
 
-            b.style.cssText = `
-                margin:0;
-                width:auto;
-                font-size:18px;
-                padding:11px 16px;
-            `;
+        const b = document.createElement("button");
 
-            b.onclick = () => action(b);
+        b.textContent = label;
 
-            row.append(b);
-        }
+        b.onclick = () => action(b);
 
-        row.firstChild.focus();
-
-        box.scrollTop = 0;
+        row.append(b);
     }
 
+    row.firstChild?.focus({
+        preventScroll: true
+    });
+
+    box.scrollTop = 0;
+}
 
     // ─────────────────────────
     // SCENE 1
@@ -388,21 +444,73 @@ async function wedding(box) {
     // SCENE AND CAMERA
     // ─────────────────────────
 
-    const scene = new T.Scene();
+ const camera = new T.OrthographicCamera(
+    -10, 10, 6, -6, 0.1, 100
+);
 
-    const camera = new T.OrthographicCamera(
-        -6, 6, 3.3, -3.3, 0.1, 60
-    );
+camera.position.set(0, 9, 16);
 
-    camera.position.set(0, 9, 16);
-
-    camera.lookAt(0, 1, 0);
+camera.lookAt(0, 1, 0);
 
     const renderer = new T.WebGLRenderer({
         antialias: true
     });
 
-    renderer.setSize(1200, 660, false);
+    renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, 2)
+);
+
+function resizeWedding() {
+
+    const width = window.innerWidth;
+
+    const height = window.innerHeight;
+
+    const aspect = width / height;
+
+    // Keep the entire wedding visible
+
+    const viewHeight = Math.max(
+        11,
+        13 / aspect
+    );
+
+    const viewWidth = viewHeight * aspect;
+
+    // Position the wedding above dialogue
+
+    const shift = viewHeight * 0.13;
+
+    camera.left = -viewWidth / 2;
+
+    camera.right = viewWidth / 2;
+
+    camera.top = viewHeight / 2 - shift;
+
+    camera.bottom = -viewHeight / 2 - shift;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(width, height, false);
+
+    renderer.render(scene, camera);
+}
+
+resizeWedding();
+
+window.addEventListener(
+    "resize",
+    resizeWedding
+);
+
+box.addEventListener("close", () => {
+
+    window.removeEventListener(
+        "resize",
+        resizeWedding
+    );
+
+}, { once: true });
 
     const canvas = renderer.domElement;
 
@@ -486,7 +594,7 @@ async function wedding(box) {
     part(
         scene,
         0, -0.15, 0,
-        18, 0.3, 17,
+        80, 0.3, 80,
         0xeec285,
         cube
     );
@@ -499,7 +607,7 @@ async function wedding(box) {
     part(
         scene,
         0, 2, -4,
-        16, 5, 0.3,
+        80, 12, 0.3,
         0xe5aa71,
         cube
     );
@@ -509,7 +617,7 @@ async function wedding(box) {
     // ARCHED DOORWAYS
     // ─────────────────────────
 
-    for (let x = -6; x <= 6; x += 3) {
+    for (let x = -24; x <= 24; x += 3) {
 
         part(
             scene,
@@ -540,9 +648,9 @@ async function wedding(box) {
     // WEDDING FLOWER GARLANDS
     // ─────────────────────────
 
-    for (let i = 0; i <= 60; i++) {
+for (let i = 0; i <= 200; i++) {
 
-        const x = i / 5 - 6;
+    const x = i / 5 - 20;
 
         const y =
             3.32 -
@@ -1025,6 +1133,72 @@ async function wedding(box) {
     // ─────────────────────────
     // UPDATE WHEN STORY CHANGES
     // ─────────────────────────
+
+    // ─────────────────────────
+// LIVING CHARACTERS
+// ─────────────────────────
+
+const weddingClock = new T.Clock();
+
+let weddingAnimation;
+
+const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+).matches;
+
+function animateWedding() {
+
+    if (!box.open) return;
+
+    const time = weddingClock.getElapsedTime();
+
+    if (!reduceMotion) {
+
+        actors.forEach((actor, index) => {
+
+            // Slight individual movements
+
+            actor.rotation.z =
+                Math.sin(
+                    time * 1.4 + index
+                ) * 0.012;
+
+            // Gentle breathing
+
+            if (index !== 1) {
+
+                actor.scale.y =
+                    actor.scale.x *
+                    (
+                        1 +
+                        Math.sin(
+                            time * 2 + index
+                        ) * 0.009
+                    );
+            }
+
+            // Jesus's existing blinking animation
+
+            if (actor.userData.update) {
+
+                actor.userData.update(time);
+            }
+        });
+    }
+
+    renderer.render(scene, camera);
+
+    weddingAnimation =
+        requestAnimationFrame(animateWedding);
+}
+
+animateWedding();
+
+box.addEventListener("close", () => {
+
+    cancelAnimationFrame(weddingAnimation);
+
+}, { once: true });
 
     const observer = new MutationObserver(() => {
 

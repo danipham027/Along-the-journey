@@ -904,20 +904,247 @@ for (let i = 0; i <= 200; i++) {
 
         // Head accessories
 
+       // ─────────────────────────
+// INDIVIDUAL CHARACTER DESIGN
+// ─────────────────────────
+
+const brown = 0x47291f;
+
+const lids = [];
+
+for (const s of [-1, 1]) {
+
+    // ─────────────────────────
+    // EXPRESSIVE EYEBROWS
+    // ─────────────────────────
+
+    const brow = part(
+        a,
+        s * 0.26,
+        2.15,
+        0.69,
+        0.115, 0.025, 0.026,
+        brown
+    );
+
+    // Worried servant eyebrows
+
+    brow.rotation.z =
+        s * (i === 2 ? -0.36 : 0.09);
+
+
+    // ─────────────────────────
+    // EYE HIGHLIGHTS
+    // ─────────────────────────
+
+    const eye = a.children.find(
+
+        m => m.position.x === s * 0.26
+          && m.position.y === 1.97
+    );
+
+    const glint = part(
+        a,
+        s * 0.26 - 0.014,
+        2,
+        0.735,
+        0.017, 0.02, 0.014,
+        0xffffff
+    );
+
+    if (eye) {
+
+        lids.push([eye, glint]);
+    }
+
+
+    // ─────────────────────────
+    // MARY'S FLOWING VEIL
+    // ─────────────────────────
+
+    if (i === 0) {
+
+        const veil = part(
+            a,
+            s * 0.64,
+            1.65,
+            0.04,
+            0.17, 0.92, 0.32,
+            0x75b8db
+        );
+
+        veil.rotation.z = s * 0.12;
+
+
+        // Visible dark hair
+
+        const fringe = part(
+            a,
+            s * 0.28,
+            2.42,
+            0.42,
+            0.39, 0.15, 0.19,
+            brown
+        );
+
+        fringe.rotation.z = -s * 0.33;
+    }
+
+
+    // ─────────────────────────
+    // STEWARD'S MUSTACHE
+    // ─────────────────────────
+
+    if (i === 3) {
+
+        const mustache = part(
+            a,
+            s * 0.115,
+            1.79,
+            0.765,
+            0.145, 0.057, 0.065,
+            brown
+        );
+
+        mustache.rotation.z = -s * 0.24;
+    }
+}
+
+
+// ─────────────────────────
+// MARY
+// ─────────────────────────
+
+if (i === 0) {
+
+    // Soft blue head covering
+
+    part(
+        a,
+        0, 2.61, 0.14,
+        0.72, 0.19, 0.53,
+        0xa6dcf5
+    );
+
+    // Golden brooch
+
+    part(
+        a,
+        0, 1.09, 0.37,
+        0.09, 0.09, 0.06,
+        0xfac754
+    );
+}
+
+
+// ─────────────────────────
+// SERVANT
+// ─────────────────────────
+
+if (i === 2) {
+
+    // Messy curls
+
+    for (let k = -3; k <= 3; k++) {
+
         part(
             a,
-            0, 2.48, 0.25,
-            0.7, 0.21, 0.51,
 
-            i === 0
-                ? 0x91c9ed
+            k * 0.192,
 
-                : i === 2
-                ? 0x543223
+            2.60 - k * k * 0.034,
 
-                : 0xe4ad45
+            0.39,
+
+            0.19,
+
+            k % 2 ? 0.18 : 0.225,
+
+            0.21,
+
+            0x533123
         );
     }
+
+
+    // Simple cloth belt
+
+    part(
+        a,
+        0, 0.66, 0,
+        0.44, 0.069, 0.44,
+        0xfdd59a
+    );
+
+
+    // Slightly shorter character
+
+    a.children.forEach(m => {
+
+        m.position.multiplyScalar(0.9);
+
+        m.scale.multiplyScalar(0.9);
+    });
+}
+
+
+// ─────────────────────────
+// STEWARD
+// ─────────────────────────
+
+if (i === 3) {
+
+    // Golden headband
+
+    part(
+        a,
+        0, 2.44, 0.09,
+        0.78, 0.105, 0.63,
+        0xefb443
+    );
+
+
+    // Teal gemstone
+
+    part(
+        a,
+        0, 2.44, 0.72,
+        0.083, 0.106, 0.052,
+        0x20837a
+    );
+}
+
+
+// ─────────────────────────
+// NATURAL BLINKING
+// ─────────────────────────
+
+for (const [eye, glint] of lids) {
+
+    eye.userData.height = eye.scale.y;
+}
+
+a.userData.update = time => {
+
+    const blink = Math.min(
+
+        1,
+
+        Math.abs(
+            (time + i * 0.73) % 3.8 - 1.9
+        ) * 12
+    );
+
+    for (const [eye, glint] of lids) {
+
+        eye.scale.y =
+            eye.userData.height *
+            Math.max(0.1, blink);
+
+        glint.visible = blink > 0.65;
+    }
+};
+}
 
 
     // ─────────────────────────

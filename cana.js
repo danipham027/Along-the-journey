@@ -336,6 +336,7 @@ window.canaScene = function () {
     start();
 
     box.showModal();
+    wedding(box);
 };
 
 
@@ -365,3 +366,702 @@ document.getElementById("map-journal")
 
         } catch {}
     });
+
+    // ─────────────────────────
+// 3D WEDDING COURTYARD
+// ─────────────────────────
+
+async function wedding(box) {
+
+    const T = await import(
+        "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+    );
+
+    const { createJesus } = await import(
+        "./characters.js"
+    );
+
+    if (!box.open) return;
+
+
+    // ─────────────────────────
+    // SCENE AND CAMERA
+    // ─────────────────────────
+
+    const scene = new T.Scene();
+
+    const camera = new T.OrthographicCamera(
+        -6, 6, 3.3, -3.3, 0.1, 60
+    );
+
+    camera.position.set(0, 9, 16);
+
+    camera.lookAt(0, 1, 0);
+
+    const renderer = new T.WebGLRenderer({
+        antialias: true
+    });
+
+    renderer.setSize(1200, 660, false);
+
+    const canvas = renderer.domElement;
+
+    canvas.style.cssText = `
+        width:100%;
+        display:block;
+        border-radius:22px;
+        margin-bottom:10px;
+    `;
+
+    box.style.width = "min(780px,96vw)";
+
+    box.style.padding = "14px";
+
+    scene.background = new T.Color(0xffdfac);
+
+
+    // ─────────────────────────
+    // WARM LIGHTING
+    // ─────────────────────────
+
+    scene.add(
+        new T.HemisphereLight(
+            0xfffaff,
+            0xffdfbd,
+            1.8
+        )
+    );
+
+    const sun = new T.DirectionalLight(
+        0xffedd3,
+        2
+    );
+
+    sun.position.set(-4, 8, 5);
+
+    scene.add(sun);
+
+
+    // ─────────────────────────
+    // OBJECT CREATION TOOL
+    // ─────────────────────────
+
+    function part(
+        parent,
+        x, y, z,
+        w, h, d,
+        color,
+        shape
+    ) {
+
+        const m = new T.Mesh(
+
+            shape || new T.SphereGeometry(
+                1, 18, 14
+            ),
+
+            new T.MeshStandardMaterial({
+                color: color
+            })
+        );
+
+        m.position.set(x, y, z);
+
+        m.scale.set(w, h, d);
+
+        parent.add(m);
+
+        return m;
+    }
+
+    const cube = new T.BoxGeometry();
+
+    const wood = 0x985535;
+
+
+    // ─────────────────────────
+    // COURTYARD FLOOR
+    // ─────────────────────────
+
+    part(
+        scene,
+        0, -0.15, 0,
+        18, 0.3, 17,
+        0xeec285,
+        cube
+    );
+
+
+    // ─────────────────────────
+    // SANDSTONE WALLS
+    // ─────────────────────────
+
+    part(
+        scene,
+        0, 2, -4,
+        16, 5, 0.3,
+        0xe5aa71,
+        cube
+    );
+
+
+    // ─────────────────────────
+    // ARCHED DOORWAYS
+    // ─────────────────────────
+
+    for (let x = -6; x <= 6; x += 3) {
+
+        part(
+            scene,
+            x, 1, -3.8,
+            1.55, 2, 0.15,
+            0x975943,
+            cube
+        );
+
+        part(
+            scene,
+            x, 2, -3.8,
+            0.78, 0.78, 0.1,
+            0x975943
+        );
+
+        part(
+            scene,
+            x + 1.5, 1.7, -3.5,
+            0.36, 3.4, 0.48,
+            0xffdda4,
+            cube
+        );
+    }
+
+
+    // ─────────────────────────
+    // WEDDING FLOWER GARLANDS
+    // ─────────────────────────
+
+    for (let i = 0; i <= 60; i++) {
+
+        const x = i / 5 - 6;
+
+        const y =
+            3.32 -
+            0.47 * Math.abs(
+                Math.sin(x * 0.85)
+            );
+
+        // Leaves
+
+        part(
+            scene,
+            x, y, -1.5,
+            0.18, 0.11, 0.12,
+            0x538453
+        );
+
+        // Flowers
+
+        if (i % 3 === 0) {
+
+            part(
+                scene,
+                x, y - 0.11, -1.35,
+                0.13, 0.13, 0.13,
+                i % 2 ? 0xff8791 : 0xffeb95
+            );
+        }
+    }
+
+
+    // ─────────────────────────
+    // WEDDING TABLES
+    // ─────────────────────────
+
+    for (const x of [-4.9, 4.9]) {
+
+        // Wooden table
+
+        part(
+            scene,
+            x, 0.44, 2,
+            1.7, 0.86, 1.4,
+            wood,
+            cube
+        );
+
+        // Red tablecloth
+
+        part(
+            scene,
+            x, 0.92, 2,
+            1.8, 0.14, 1.5,
+            0xb74448,
+            cube
+        );
+
+        // Bread
+
+        part(
+            scene,
+            x, 1.16, 2,
+            0.52, 0.19, 0.32,
+            0xf4b452
+        );
+
+        // Grapes
+
+        for (let j = 0; j < 9; j++) {
+
+            part(
+                scene,
+
+                x + 0.28 + j % 3 * 0.13,
+
+                1.1 + Math.floor(j / 3) * 0.11,
+
+                2.4,
+
+                0.1, 0.1, 0.1,
+
+                0x703e78
+            );
+        }
+    }
+
+
+    // ─────────────────────────
+    // CHARACTER COLLECTION
+    // ─────────────────────────
+
+    const actors = [];
+
+    const jars = [];
+
+    const water = [];
+
+
+    // ─────────────────────────
+    // CREATE FOUR CHARACTERS
+    // ─────────────────────────
+
+    for (let i = 0; i < 4; i++) {
+
+        const a = i === 1
+            ? createJesus()
+            : new T.Group();
+
+        const x = (i - 1.5) * 2.45;
+
+        a.position.set(x, 0, -0.8);
+
+        scene.add(a);
+
+        actors.push(a);
+
+        // Character shadow
+
+        part(
+            scene,
+            x, 0.01, -0.8,
+            0.82, 0.02, 0.48,
+            0xc29061
+        );
+
+        // Jesus already has his own model
+
+        if (i === 1) continue;
+
+
+        // Clothing colors
+
+        const cloth = [
+
+            0x538db5, // Mary
+            0,
+            0x68a184, // Servant
+            0x975899  // Steward
+
+        ][i];
+
+
+        // Skin colors
+
+        const skin = [
+
+            0xbd7953,
+            0,
+            0x975936,
+            0xd29767
+
+        ][i];
+
+
+        // ─────────────────────────
+        // ROBE
+        // ─────────────────────────
+
+        part(
+            a,
+            0, 0.65, 0,
+            1, 1, 1,
+            cloth,
+
+            new T.CylinderGeometry(
+                0.32,
+                0.52,
+                1.3,
+                24
+            )
+        );
+
+
+        // ─────────────────────────
+        // HAIR OR HEAD COVERING
+        // ─────────────────────────
+
+        part(
+            a,
+            0, 1.94, -0.15,
+            0.83, 0.85, 0.7,
+
+            i === 0 ? cloth : 0x472920
+        );
+
+
+        // ─────────────────────────
+        // FACE
+        // ─────────────────────────
+
+        part(
+            a,
+            0, 1.91, 0.08,
+            0.7, 0.71, 0.66,
+            skin
+        );
+
+
+        // ─────────────────────────
+        // EYES, CHEEKS AND ARMS
+        // ─────────────────────────
+
+        for (const s of [-1, 1]) {
+
+            // Eyes
+
+            part(
+                a,
+                s * 0.26, 1.97, 0.69,
+                0.055, 0.095, 0.045,
+                0x392119
+            );
+
+            // Blush
+
+            part(
+                a,
+                s * 0.38, 1.83, 0.64,
+                0.075, 0.04, 0.03,
+                0xe48770
+            );
+
+            // Sleeves
+
+            part(
+                a,
+                s * 0.43, 0.88, 0,
+                0.15, 0.31, 0.18,
+                cloth
+            );
+
+            // Hands
+
+            part(
+                a,
+                s * 0.48, 0.64, 0.06,
+                0.12, 0.14, 0.13,
+                skin
+            );
+        }
+
+
+        // Mouth
+
+        part(
+            a,
+            0, 1.7, 0.72,
+            0.1, 0.033, 0.03,
+            wood
+        );
+
+
+        // Head accessories
+
+        part(
+            a,
+            0, 2.48, 0.25,
+            0.7, 0.21, 0.51,
+
+            i === 0
+                ? 0x91c9ed
+
+                : i === 2
+                ? 0x543223
+
+                : 0xe4ad45
+        );
+    }
+
+
+    // ─────────────────────────
+    // SIX STONE WATER JARS
+    // ─────────────────────────
+
+    for (let i = 0; i < 6; i++) {
+
+        const jar = new T.Group();
+
+        jar.position.set(
+            (i - 2.5) * 1.24,
+            0,
+            3
+        );
+
+        scene.add(jar);
+
+        jars.push(jar);
+
+
+        // Jar shadow
+
+        part(
+            jar,
+            0, 0.02, 0,
+            0.56, 0.02, 0.5,
+            0xbe8f64
+        );
+
+
+        // Stone body
+
+        part(
+            jar,
+            0, 0.57, 0,
+            0.54, 0.65, 0.54,
+            0xc6b6a3
+        );
+
+
+        // Rim
+
+        part(
+            jar,
+            0, 1.11, 0,
+            0.48, 0.1, 0.48,
+            0xffedd5
+        );
+
+
+        // Empty inside
+
+        water.push(
+
+            part(
+                jar,
+                0, 1.19, 0,
+                0.39, 0.035, 0.39,
+                0x705446
+            )
+        );
+    }
+
+
+    // ─────────────────────────
+    // CONNECT 3D OBJECTS TO STORY
+    // ─────────────────────────
+
+    const ray = new T.Raycaster();
+
+    let targets = [];
+
+    function sync() {
+
+        if (!canvas.isConnected) {
+
+            box.prepend(canvas);
+        }
+
+        const buttons = [
+            ...box.querySelectorAll("div button")
+        ];
+
+        const label =
+            buttons[0]?.textContent || "";
+
+
+        // Determine who to click
+
+        const id =
+
+            /Mary/.test(label) ? 0 :
+
+            /Jesus/.test(label) ? 1 :
+
+            /servant/.test(label) ? 2 :
+
+            /cup/.test(label) ? 3 :
+
+            -1;
+
+
+        const filling = buttons.length === 6;
+
+        targets = [];
+
+
+        // Highlight the next character
+
+        actors.forEach((a, i) => {
+
+            a.scale.setScalar(
+                i === id ? 1.1 : 1
+            );
+
+            if (i === id) {
+
+                targets.push([
+                    a,
+                    buttons[0]
+                ]);
+            }
+        });
+
+
+        // Update water jars
+
+        jars.forEach((jar, i) => {
+
+            const full = filling
+
+                ? buttons[i].disabled
+
+                : /cup/.test(label);
+
+
+            water[i].material.color.set(
+
+                full
+                    ? 0x3ebbe6
+                    : 0x705446
+            );
+
+
+            if (filling && !full) {
+
+                targets.push([
+                    jar,
+                    buttons[i]
+                ]);
+            }
+        });
+
+        renderer.render(scene, camera);
+    }
+
+
+    // ─────────────────────────
+    // FIND CLICKED OBJECT
+    // ─────────────────────────
+
+    function findTarget(event) {
+
+        const r = canvas.getBoundingClientRect();
+
+        ray.setFromCamera(
+
+            {
+                x: 2 * (event.clientX - r.left)
+                    / r.width - 1,
+
+                y: 1 - 2 * (event.clientY - r.top)
+                    / r.height
+            },
+
+            camera
+        );
+
+        return targets.find(([model]) =>
+
+            ray.intersectObject(model, true).length
+
+        );
+    }
+
+
+    // Change cursor on hover
+
+    canvas.onpointermove = event => {
+
+        canvas.style.cursor = findTarget(event)
+
+            ? "pointer"
+
+            : "default";
+    };
+
+
+    // Click characters and jars
+
+    canvas.onclick = event => {
+
+        const target = findTarget(event);
+
+        if (target) {
+
+            target[1].click();
+        }
+    };
+
+
+    // ─────────────────────────
+    // UPDATE WHEN STORY CHANGES
+    // ─────────────────────────
+
+    const observer = new MutationObserver(() => {
+
+        observer.disconnect();
+
+        sync();
+
+        observer.observe(box, {
+            childList: true,
+            subtree: true
+        });
+    });
+
+    observer.observe(box, {
+        childList: true,
+        subtree: true
+    });
+
+    sync();
+
+
+    // ─────────────────────────
+    // CLEAN UP WHEN LEAVING
+    // ─────────────────────────
+
+    box.addEventListener("close", () => {
+
+        observer.disconnect();
+
+        scene.traverse(model => {
+
+            model.geometry?.dispose();
+
+            model.material?.dispose();
+        });
+
+        renderer.dispose();
+
+    }, { once: true });
+}

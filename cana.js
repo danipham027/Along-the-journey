@@ -266,7 +266,16 @@ function say(name, words, choices) {
                             "Now draw some out and take it to the steward.",
 
                             [
-                                ["Bring him a cup", taste]
+                                ["Draw a sample", () => say(
+
+    "Servant",
+
+    "I’ll take this to the steward.",
+
+    [
+        ["Bring him a cup", taste]
+    ]
+)]
                             ]
                         );
                     }
@@ -1415,31 +1424,274 @@ function sync() {
     // UPDATE WATER JARS
     // ─────────────────────────
 
-    jars.forEach((jar, index) => {
+   // ═══════════════════════════════
+// THE MIRACLE AT CANA
+// ═══════════════════════════════
 
-        const full = filling
+// Identify the current story stage
 
-            ? buttons[index].disabled
+const drawing =
+    label.includes("Draw a sample");
 
-            : /cup/.test(label);
+const carrying =
+    label.includes("Bring him a cup");
+
+const tasting =
+    label.includes("Ask the servant");
 
 
-        water[index].material.color.set(
+// ─────────────────────────
+// ANIMATED WATER JARS
+// ─────────────────────────
 
-            full
-                ? 0x3ebbe6
-                : 0x705446
+jars.forEach((jar, i) => {
+
+    const full = filling
+
+        ? buttons[i].disabled
+
+        : drawing || carrying || tasting;
+
+    const pool = water[i];
+
+
+    // Create the empty jar opening
+
+    if (!jar.userData.base) {
+
+        jar.userData.base = part(
+
+            jar,
+
+            0, 1.19, 0,
+
+            0.39, 0.035, 0.39,
+
+            0x705446
+        );
+
+        pool.material.color.set(0x39bfea);
+    }
+
+
+    pool.visible = full;
+
+
+    // Gradually fill the opening with water
+
+    if (full && !pool.userData.filled) {
+
+        const rise = t => {
+
+            if (!box.open || !pool.visible) {
+                return;
+            }
+
+            const p = Math.min(
+
+                1,
+
+                (t - startTime) / 480
+            );
+
+
+            // Raise the water slightly
+
+            pool.position.y =
+                1.198 + 0.035 * p;
+
+
+            // Expand the visible water surface
+
+            pool.scale.x =
+            pool.scale.z =
+
+                0.39 * Math.sqrt(p);
+
+
+            if (p < 1) {
+
+                requestAnimationFrame(rise);
+            }
+        };
+
+        const startTime = performance.now();
+
+        rise(
+            startTime + (reduceMotion ? 480 : 0)
+        );
+    }
+
+
+    pool.userData.filled = full;
+
+
+    // Click any filled jar to draw a sample
+
+    if (drawing) {
+
+        targets.push([
+            jar,
+            buttons[0]
+        ]);
+    }
+
+
+    // Click empty jars to fill them
+
+    if (filling && !full) {
+
+        targets.push([
+            jar,
+            buttons[i]
+        ]);
+    }
+});
+
+
+// ─────────────────────────
+// CREATE THE GOLDEN CUP
+// ─────────────────────────
+
+if (!scene.userData.cup) {
+
+    const cup = new T.Group();
+
+    scene.add(cup);
+
+    scene.userData.cup = cup;
+
+
+    // Cup base
+
+    part(
+
+        cup,
+
+        0, 0, 0,
+
+        0.32, 0.06, 0.32,
+
+        0xbf7339
+    );
+
+
+    // Cup stem
+
+    part(
+
+        cup,
+
+        0, 0.21, 0,
+
+        0.09, 0.25, 0.09,
+
+        0xeaa64d
+    );
+
+
+    // Golden bowl
+
+    part(
+
+        cup,
+
+        0, 0.59, 0,
+
+        1, 1, 1,
+
+        0xf2ae53,
+
+        new T.CylinderGeometry(
+
+            0.45,
+
+            0.18,
+
+            0.48,
+
+            32
+        )
+    );
+
+
+    // ─────────────────────────
+    // THE WINE
+    // ─────────────────────────
+
+    const wine = part(
+
+        cup,
+
+        0, 0.84, 0,
+
+        0.4, 0.028, 0.4,
+
+        0x831447
+    );
+
+    cup.userData.wine = wine;
+
+
+    // ─────────────────────────
+    // GOLDEN SPARKLES
+    // ─────────────────────────
+
+    for (const s of [-1, 1]) {
+
+        part(
+
+            wine,
+
+            s * 1.45, 6, 0,
+
+            0.08, 6, 0.08,
+
+            0xfff59a
         );
 
 
-        if (filling && !full) {
+        part(
 
-            targets.push([
-                jar,
-                buttons[index]
-            ]);
-        }
-    });
+            wine,
+
+            s * 1.45, 6, 0,
+
+            0.33, 1.2, 0.08,
+
+            0xfff59a
+        );
+    }
+}
+
+
+// ─────────────────────────
+// CONTROL THE CUP
+// ─────────────────────────
+
+const cup = scene.userData.cup;
+
+
+// Only appear during the correct story stages
+
+cup.visible = carrying || tasting;
+
+
+// Move from the servant to the steward
+
+cup.position.set(
+
+    tasting ? 3 : 1.9,
+
+    0.75,
+
+    1
+);
+
+
+// Reveal the wine when the steward tastes it
+
+cup.userData.wine.visible = tasting;
 
 
     renderer.render(scene, camera);

@@ -1,0 +1,433 @@
+/* ─────────────────────────
+   WORLD MAP
+───────────────────────── */
+
+#world-map {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+
+    overflow: auto;
+
+    font-family: 'Fredoka', sans-serif;
+    color: #674a35;
+
+    background: linear-gradient(
+        155deg,
+        #a8e1ed,
+        #7fcbdc
+    );
+
+    animation: mapAppear 0.5s ease-out;
+}
+
+#world-map[hidden] {
+    display: none;
+}
+
+.map-layout {
+    display: flex;
+    flex-direction: column;
+
+    min-height: 100dvh;
+    padding: 20px 4% 24px;
+}
+
+/* Top navigation */
+
+.map-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    position: relative;
+    z-index: 3;
+}
+
+.map-heading {
+    text-align: center;
+}
+
+.map-heading h2 {
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 700;
+
+    color: #fff9e8;
+
+    -webkit-text-stroke: 6px #80593f;
+    paint-order: stroke fill;
+
+    text-shadow: 0 5px 0 #80593f;
+}
+
+.map-heading p {
+    margin-top: 12px;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.map-nav-button {
+    width: auto;
+    margin: 0;
+    padding: 12px 22px;
+
+    font-size: 18px;
+
+    background: #fff8e7;
+    border: 3px solid white;
+
+    box-shadow: 0 5px 0 #d6b994;
+}
+
+/* Illustrated map */
+
+.map-landscape {
+    position: relative;
+
+    width: min(1100px, 100%);
+    height: clamp(500px, 65vh, 760px);
+
+    margin: auto;
+
+    flex-shrink: 0;
+}
+
+.map-art {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+}
+
+/* Destination buttons */
+
+.destination {
+    position: absolute;
+
+    width: 175px;
+    min-height: 140px;
+
+    padding: 12px;
+    margin: 0;
+
+    transform: translate(-50%, -50%);
+
+    background: transparent;
+    border: none;
+    box-shadow: none;
+
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+
+    transition: transform 0.25s ease;
+}
+
+.destination:hover,
+.destination:focus-visible {
+    transform:
+        translate(-50%, -55%)
+        scale(1.09);
+}
+
+.destination:active {
+    transform:
+        translate(-50%, -50%)
+        scale(0.96);
+}
+
+.location-art {
+    width: 115px;
+    height: 95px;
+
+    filter: drop-shadow(0 6px 3px #59412b35);
+}
+
+.location-label {
+
+    position: relative;
+
+    min-width: 145px;
+    padding: 9px 15px;
+
+    border: 4px solid #fffaf0;
+    border-radius: 22px;
+
+    font-size: 20px;
+    font-weight: 600;
+
+    color: #65452d;
+
+    box-shadow:
+        0 5px 0 #9e8058,
+        0 8px 12px #674a3530;
+}
+
+.location-label small {
+    display: block;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    margin-top: 2px;
+}
+
+.location-number {
+    position: absolute;
+    top: -12px;
+    left: -12px;
+
+    width: 34px;
+    height: 34px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+
+    background: #fff8e7;
+    border: 3px solid #bd9769;
+
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* Destination positions */
+
+.location-cana {
+    left: 28%;
+    top: 23%;
+}
+
+.location-samaria {
+    left: 68%;
+    top: 37%;
+}
+
+.location-bethany {
+    left: 32%;
+    top: 65%;
+}
+
+.location-jerusalem {
+    left: 70%;
+    top: 77%;
+}
+
+/* Timeline */
+
+.map-timeline {
+    width: min(850px, 100%);
+    margin: 8px auto;
+
+    padding: 18px 14px;
+
+    background: #fff9e9;
+
+    border: 5px solid #fffef8;
+    border-radius: 35px;
+
+    box-shadow:
+        0 7px 0 #dfc9a7,
+        0 12px 20px #405d6530;
+
+    position: relative;
+
+    display: flex;
+    justify-content: space-around;
+}
+
+.map-timeline::before {
+    content: "";
+
+    position: absolute;
+
+    top: 38px;
+    left: 13%;
+    right: 13%;
+
+    height: 5px;
+
+    border-radius: 5px;
+
+    background: #e4cda4;
+}
+
+.timeline-stop {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 25%;
+
+    background: transparent;
+    border: none;
+    box-shadow: none;
+
+    padding: 0;
+    margin: 0;
+
+    font-size: 17px;
+}
+
+.timeline-circle {
+    width: 40px;
+    height: 40px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+
+    border: 3px solid #fff;
+
+    margin-bottom: 8px;
+
+    box-shadow: 0 3px 0 #cbb18a;
+
+    font-size: 19px;
+}
+
+/* Chapter introduction */
+
+#chapter-preview {
+    width: min(490px, 92vw);
+
+    max-height: 90dvh;
+    overflow: auto;
+
+    padding: 32px;
+
+    border-radius: 36px;
+}
+
+#chapter-preview::backdrop {
+    background: #304c5180;
+    backdrop-filter: blur(5px);
+}
+
+.chapter-number {
+    display: inline-block;
+
+    border-radius: 24px;
+    padding: 7px 16px;
+
+    font-size: 16px;
+
+    margin-bottom: 15px;
+}
+
+#chapter-preview h2 {
+    font-size: 32px;
+}
+
+#chapter-preview .chapter-reference {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 18px;
+    margin: 8px 0 18px;
+}
+
+.chapter-question {
+    background: #f5e9ce;
+    border-radius: 20px;
+
+    padding: 16px;
+
+    font-weight: 800;
+}
+
+#chapter-preview button {
+    font-size: 19px;
+    padding: 12px 20px;
+}
+
+.preview-back {
+    background: #fff5df;
+    box-shadow: 0 5px 0 #d9be94;
+}
+
+/* Animations */
+
+@keyframes mapAppear {
+
+    from {
+        opacity: 0;
+        transform: scale(1.04);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Smaller screens */
+
+@media (max-width: 650px) {
+
+    .map-layout {
+        padding: 15px 8px 25px;
+    }
+
+    .map-header {
+        flex-wrap: wrap;
+    }
+
+    .map-heading {
+        order: -1;
+        width: 100%;
+    }
+
+    .map-nav-button {
+        font-size: 16px;
+        padding: 9px 14px;
+    }
+
+    .map-landscape {
+        height: 530px;
+    }
+
+    .destination {
+        width: 140px;
+        min-height: 110px;
+        padding: 4px;
+    }
+
+    .location-art {
+        width: 85px;
+        height: 75px;
+    }
+
+    .location-label {
+        min-width: 115px;
+        font-size: 16px;
+        padding: 7px;
+    }
+
+    .location-label small {
+        font-size: 11px;
+    }
+
+    .location-number {
+        width: 27px;
+        height: 27px;
+        font-size: 12px;
+    }
+
+    .timeline-stop {
+        font-size: 14px;
+    }
+
+    .map-timeline {
+        padding: 15px 5px;
+    }
+
+    .map-timeline::before {
+        top: 34px;
+    }
+}

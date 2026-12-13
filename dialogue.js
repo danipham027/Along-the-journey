@@ -237,6 +237,7 @@ function showChoices(choices) {
 // ─────────────────────────
 
 function closeDialogue() {
+    document.getElementById("welcome").inert = false;
 
     clearInterval(typingInterval);
 
@@ -304,31 +305,7 @@ function explainJourney() {
 
 function beginAdventure() {
 
-    startDialogue([
-
-        {
-            name: "Narrator",
-            text: "Our first stop is a small village in Galilee called Cana."
-        },
-
-        {
-            name: "Narrator",
-            text: "A wedding celebration is underway. But behind the laughter and music, something has gone wrong..."
-        },
-
-        {
-            name: "Narrator",
-            text: "The wedding at Cana — John 2:1–11",
-
-            choices: [
-
-                {
-                    text: "Return home",
-                    action: closeDialogue
-                }
-            ]
-        }
-    ]);
+    showWorldMap();
 }
 
 

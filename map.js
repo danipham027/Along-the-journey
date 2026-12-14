@@ -4757,5 +4757,82 @@ new MutationObserver(() => {
         attributeFilter: ["hidden"]
     }
 );
+// ─────────────────────────
+// AUTOMATIC BACKGROUND MUSIC
+// ─────────────────────────
 
+let musicStarted = false;
+
+let savedMute = false;
+
+try {
+
+    savedMute =
+        localStorage.getItem("journeyMuted") === "true";
+
+} catch {}
+
+
+// Start music on first interaction
+
+function startMusic(event) {
+
+    if (musicStarted) return;
+
+    musicStarted = true;
+
+    // Respect the sound button itself
+
+    if (event.target.closest?.(".soundKey")) return;
+
+    // Respect previous mute preference
+
+    if (savedMute) return;
+
+    if (!on) {
+
+        $(".soundKey").click();
+    }
+}
+
+
+// Detect the first interaction
+
+document.addEventListener(
+
+    "pointerdown",
+
+    startMusic,
+
+    { once: true, capture: true }
+);
+
+document.addEventListener(
+
+    "keydown",
+
+    startMusic,
+
+    { once: true, capture: true }
+);
+
+
+// Remember mute preference
+
+document.addEventListener("click", event => {
+
+    if (event.target.closest(".soundKey")) {
+
+        try {
+
+            localStorage.setItem(
+
+                "journeyMuted",
+
+                String(!on)
+            );
+
+        } catch {}
+    }
+});
 })();

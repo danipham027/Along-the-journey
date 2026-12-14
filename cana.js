@@ -290,45 +290,113 @@ function say(name, words, choices) {
     // WATER BECOMES WINE
     // ─────────────────────────
 
-    function taste() {
+// THE MIRACLE AND DIFFERENT PERSPECTIVES
 
-        say(
+function taste() {
 
-            "Steward",
+    const seen = new Set();
 
-            "What wonderful wine! Most people serve the best first. You’ve kept it until now!",
+    const lines = {
 
-            [
+        Steward:
+            "What wonderful wine! Why did the bridegroom save the best until now? I have no idea where it came from. (John 2:9–10)",
 
-                ["Ask the servant", () => say(
+        Servant:
+            "I filled those jars with water. I know where we drew that cup from. (John 2:7–9)",
 
-                    "Servant",
+        Disciples:
+            "We saw his glory in this sign and believed in him. (John 2:11)"
+    };
 
-                    "He doesn’t know where it came from. We do. We drew it from those jars!",
 
-                    [
+    function hear(name) {
 
-                        ["Look at the disciples", () => say(
+        seen.add(name);
 
-                            "Narrator",
+        const options = [];
 
-                            "John calls this Jesus’s first sign. It revealed his glory, and his disciples believed in him.",
 
-                            [
-                                ["Reflect", reflect]
-                            ]
-                        )]
-                    ]
-                )]
-            ]
-        );
+        // Explore the servant's perspective
+
+        if (!seen.has("Servant")) {
+
+            options.push([
+
+                "Ask the servant",
+
+                () => hear("Servant")
+            ]);
+        }
+
+
+        // Explore the disciples' perspective
+
+        if (!seen.has("Disciples")) {
+
+            options.push([
+
+                "Hear the disciples",
+
+                () => hear("Disciples")
+            ]);
+        }
+
+
+        // Unlock reflection
+
+        if (seen.size === 3) {
+
+            options.push([
+
+                "Reflect",
+
+                reflect
+            ]);
+        }
+
+
+        say(name, lines[name], options);
+
+
+        // Perspective progress
+
+        box.querySelector(".cana-credit")
+            .textContent =
+
+            seen.size +
+            "/3 perspectives · Imagined dialogue and reactions";
+
+
+        // Character reactions
+
+        const style = document.createElement("style");
+
+        style.textContent = `
+
+            .cana-fullscreen
+            .character-label:nth-last-of-type(4)::after {
+                content: " ☺";
+            }
+
+            .cana-fullscreen
+            .character-label:nth-last-of-type(2)::after {
+                content: " 😮";
+            }
+
+            .cana-fullscreen
+            .character-label:last-of-type::after {
+                content: " ✨";
+            }
+        `;
+
+        box.append(style);
     }
 
 
-    // ─────────────────────────
-    // SCENE 5
-    // THEOLOGICAL REFLECTION
-    // ─────────────────────────
+    // Begin with the steward
+
+    hear("Steward");
+}
 
     function reflect() {
 

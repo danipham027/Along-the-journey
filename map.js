@@ -2025,3 +2025,1274 @@ document.getElementById("map-journal")
 
         } catch {}
     });
+
+    // ══════════════════════════════════════
+// CHAPTERS 3 AND 4
+// BETHANY AND JERUSALEM
+// ══════════════════════════════════════
+
+;(() => {
+
+window.bethanyScene = () => garden(false);
+
+window.jerusalemScene = () => garden(true);
+
+
+// ─────────────────────────
+// JOURNAL STORAGE
+// ─────────────────────────
+
+const keys = [
+    "bethanyNote",
+    "jerusalemNote"
+];
+
+document.getElementById("map-journal")
+.addEventListener("click", () => {
+
+    keys.forEach((key, i) => {
+
+        try {
+
+            const note = localStorage.getItem(key);
+
+            if (note) {
+
+                const p = document.createElement("p");
+
+                p.textContent = note;
+
+                chapterPreview
+                    .querySelectorAll("div")[i + 2]
+                    .append(p);
+            }
+
+        } catch {}
+    });
+});
+
+
+// ══════════════════════════════════════
+// SHARED STORY ENGINE
+// ══════════════════════════════════════
+
+async function garden(east) {
+
+    const title = east
+
+        ? "The Empty Tomb"
+
+        : "Martha and Lazarus";
+
+    const ch = east ? 20 : 11;
+
+    const M = east
+
+        ? "Mary Magdalene"
+
+        : "Martha";
+
+    const J = "Jesus";
+
+    const N = "Narrator";
+
+
+    // ═══════════════════════════════
+    // CHAPTER 4 — JERUSALEM
+    // ═══════════════════════════════
+
+    const story = east ? [
+
+        [
+            M,
+            "The stone is gone!",
+            "1",
+            "Look inside"
+        ],
+
+        [
+            M,
+            "They’ve taken the Lord away. We don’t know where they’ve put him.",
+            "2",
+            "Tell the disciples"
+        ],
+
+        [
+            N,
+            "Peter and the other disciple run to the tomb. Peter goes in first. The linen wrappings lie there, with the head cloth rolled up separately.",
+            "3–7",
+            "Inspect the cloths"
+        ],
+
+        [
+            N,
+            "The other disciple enters, sees and believes. They still haven’t understood the scripture about Jesus rising. Both go home.",
+            "8–10",
+            "Stay with Mary"
+        ],
+
+        [
+            "Two angels",
+            "Why are you crying?",
+            "11–13",
+            "Answer them"
+        ],
+
+        [
+            M,
+            "They’ve taken my Lord away, and I don’t know where they’ve put him.",
+            "13",
+            "Turn around"
+        ],
+
+        [
+            "Stranger",
+            "Why are you crying? Who are you looking for?",
+            "14–15",
+            "Ask the gardener"
+        ],
+
+        [
+            M,
+            "Sir, if you carried him away, tell me where you put him. I’ll go get him.",
+            "15",
+            "Listen to the stranger"
+        ],
+
+        [
+            "Stranger",
+            "Mary!",
+            "16",
+            "Turn toward his voice"
+        ],
+
+        [
+            M,
+            "Rabbouni! Teacher!",
+            "16",
+            "Listen to Jesus"
+        ],
+
+        [
+            J,
+            "Don’t hold on to me. Go tell my brothers that I’m ascending to my Father and yours, my God and yours.",
+            "17",
+            "Tell the disciples"
+        ],
+
+        [
+            M,
+            "I have seen the Lord!",
+            "18",
+            "Reflect"
+        ]
+
+
+    // ═══════════════════════════════
+    // CHAPTER 3 — BETHANY
+    // ═══════════════════════════════
+
+    ] : [
+
+        [
+            M,
+            "Lord, if you’d been here, my brother wouldn’t have died. Even now I trust that God will give you what you ask.",
+            "17–22",
+            "Listen to Jesus"
+        ],
+
+        [
+            J,
+            "Your brother will rise again.",
+            "23",
+            "Ask Martha"
+        ],
+
+        [
+            M,
+            "I know he’ll rise at the resurrection on the last day.",
+            "24",
+            "Listen to Jesus"
+        ],
+
+        [
+            J,
+            "I am the resurrection and the life. Those who believe in me will live even though they die. Do you believe this?",
+            "25–26",
+            "Hear Martha’s answer"
+        ],
+
+        [
+            M,
+            "Yes, Lord. I believe you are the Messiah, the Son of God.",
+            "27",
+            "Find her sister"
+        ],
+
+        [
+            "Mary of Bethany",
+            "Lord, if you’d been here, my brother wouldn’t have died.",
+            "28–32",
+            "Stay with Jesus"
+        ],
+
+        [
+            N,
+            "Jesus sees Mary and the mourners weeping. He asks where Lazarus lies. Jesus weeps too.",
+            "33–37",
+            "Go to the tomb"
+        ],
+
+        [
+            J,
+            "Take away the stone.",
+            "38–39",
+            "Listen to Martha"
+        ],
+
+        [
+            M,
+            "Lord, there will be a smell. He’s been dead four days.",
+            "39",
+            "Listen to Jesus"
+        ],
+
+        [
+            J,
+            "Didn’t I tell you that if you believed, you’d see God’s glory?",
+            "40",
+            "Roll away the stone"
+        ],
+
+        [
+            N,
+            "Jesus thanks the Father aloud so the people standing there may believe the Father sent him.",
+            "41–42",
+            "Listen to his call"
+        ],
+
+        [
+            J,
+            "Lazarus, come out!",
+            "43",
+            "Watch the opening"
+        ],
+
+        [
+            N,
+            "Lazarus comes out, his hands and feet bound in strips of cloth and his face wrapped.",
+            "44",
+            "Listen to Jesus"
+        ],
+
+        [
+            J,
+            "Unbind him and let him go.",
+            "44",
+            "Unbind Lazarus"
+        ]
+    ];
+
+
+    // ═══════════════════════════════
+    // REFLECTION QUESTIONS
+    // ═══════════════════════════════
+
+    const question = east
+
+        ? "When does Mary recognize Jesus?"
+
+        : "What comes first for Martha?";
+
+
+    const options = east
+
+        ? [
+            "The empty tomb",
+            "Seeing him",
+            "Hearing her name"
+        ]
+
+        : [
+            "Her confession",
+            "Lazarus coming out",
+            "Both together"
+        ];
+
+
+    // ═══════════════════════════════
+    // THEOLOGICAL INTERPRETATIONS
+    // ═══════════════════════════════
+
+    const reading = east
+
+        ? "Mary sees Jesus in verse 14 but takes him for the gardener. Only when he calls her by name does she answer as his student. Like the Samaritan woman, she then carries news to others (20:16–18)."
+
+        : "Martha calls Jesus the Messiah in verse 27, before Lazarus comes out in verse 44. Her concern in verse 39 shows how trust can coexist with grief and practical uncertainty.";
+
+
+    // ─────────────────────────
+    // FULL SCREEN INTERFACE
+    // ─────────────────────────
+
+    const d = document.createElement("dialog");
+
+    d.className = "cana-fullscreen";
+
+    d.innerHTML = `
+
+        <button class="cana-map-button">
+            ← Map
+        </button>
+
+        <header class="cana-title">
+
+            <h2>${title}</h2>
+
+            <span>John ${ch}</span>
+
+        </header>
+
+        <section class="cana-dialogue">
+
+            <article
+                class="cana-bubble"
+                aria-live="polite">
+
+                <span class="cana-name"></span>
+
+                <p></p>
+
+                <small class="cana-credit"></small>
+
+            </article>
+
+            <div class="cana-choices"></div>
+
+        </section>
+    `;
+
+    document.body.append(d);
+
+    const q = x => d.querySelector(x);
+
+    q("button").onclick = () => d.close();
+
+    d.onclose = () => {
+
+        d.remove();
+
+        showWorldMap();
+    };
+
+    d.showModal();
+
+
+    // ─────────────────────────
+    // DIALOGUE AND PROGRESSION
+    // ─────────────────────────
+
+    let i = 0;
+
+    let answer = "";
+
+    let draw = () => {};
+
+
+    function show() {
+
+        const step = story[i];
+
+        const [who, line, v, next] = step || [
+
+            answer ? "Journal" : "Reflection",
+
+            answer
+                ? answer + " " + reading
+                : question,
+
+            east ? "14–18" : "27–44"
+        ];
+
+
+        q(".cana-name").textContent = who;
+
+
+        q(".cana-name").style.background =
+
+            who === M
+
+                ? (east ? "#ffc8ce" : "#bee3a9")
+
+                : "#ffcf99";
+
+
+        q("p").textContent = line;
+
+
+        q("small").textContent =
+
+            "John " + ch + ":" + v + " · " +
+
+            (
+                step
+                ? "Adapted retelling"
+
+                : answer
+                ? "Interpretation"
+
+                : "Your response"
+            );
+
+
+        const row = q("div");
+
+        row.replaceChildren();
+
+
+        const choices = step
+
+            ? [next]
+
+            : answer
+
+            ? ["Return to map"]
+
+            : options;
+
+
+        for (const label of choices) {
+
+            const b = document.createElement("button");
+
+            b.textContent = label;
+
+
+            b.onclick = () => {
+
+                if (answer) {
+
+                    d.close();
+
+                    return;
+                }
+
+
+                if (step) {
+
+                    i++;
+
+                } else {
+
+                    answer =
+                        "You chose “" + label + ".”";
+
+
+                    try {
+
+                        localStorage.setItem(
+
+                            keys[+east],
+
+                            answer + " " + reading
+                        );
+
+                    } catch {}
+                }
+
+                show();
+            };
+
+            row.append(b);
+        }
+
+
+        q("section").scrollTop = 0;
+
+        row.firstChild.focus({
+            preventScroll: true
+        });
+
+        draw(who);
+    }
+
+    show();
+
+
+    // ═══════════════════════════════
+    // 3D WORLD
+    // ═══════════════════════════════
+
+    const T = await import(
+        "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+    );
+
+    const { createJesus } = await import(
+        "./characters.js"
+    );
+
+    if (!d.open) return;
+
+
+    const s = new T.Scene();
+
+    const c = new T.OrthographicCamera(
+        -6, 6, 4, -6, 0.1, 60
+    );
+
+    const r = new T.WebGLRenderer({
+        antialias: true
+    });
+
+    const cv = r.domElement;
+
+    d.prepend(cv);
+
+
+    // Camera
+
+    c.position.set(0, 5, 18);
+
+    c.lookAt(0, 1, 0);
+
+
+    // Lighting
+
+    const sky = new T.HemisphereLight(
+        0xfffaff,
+        0xffddbb,
+        1.6
+    );
+
+    const sun = new T.DirectionalLight(
+        0xffdfad,
+        2
+    );
+
+    sun.position.set(-4, 7, 6);
+
+    s.add(sky, sun);
+
+
+    // ─────────────────────────
+    // OBJECT CREATION
+    // ─────────────────────────
+
+    function ball(
+
+        g, x, y, z,
+
+        w, h, l,
+
+        color
+
+    ) {
+
+        const m = new T.Mesh(
+
+            new T.SphereGeometry(
+                1, 20, 16
+            ),
+
+            new T.MeshStandardMaterial({
+                color
+            })
+        );
+
+        m.position.set(x, y, z);
+
+        m.scale.set(w, h, l);
+
+        g.add(m);
+
+        return m;
+    }
+
+
+    // ─────────────────────────
+    // GROUND
+    // ─────────────────────────
+
+    ball(
+        s,
+        0, -1, 0,
+        45, 1, 11,
+
+        east
+            ? 0x99bf92
+            : 0xc7bd88
+    );
+
+
+    // ─────────────────────────
+    // HILLS, TREES AND FLOWERS
+    // ─────────────────────────
+
+    for (const side of [-1, 1]) {
+
+        // Rolling hills
+
+        ball(
+            s,
+            side * 6, -0.4, -7,
+            8, 2, 4,
+            0x84ab79
+        );
+
+
+        // Olive trees
+
+        for (let x = 5; x < 15; x += 3) {
+
+            ball(
+                s,
+                side * x, 1, -2,
+                0.28, 1.5, 0.3,
+                0x855638
+            );
+
+            ball(
+                s,
+                side * x, 2.6, -2,
+                1.5, 1.6, 1.3,
+                0x558c68
+            );
+
+            ball(
+                s,
+                side * x - 0.65,
+                2.3, -2,
+                1.1, 1.1, 1,
+                0x79ad73
+            );
+
+            ball(
+                s,
+                side * x + 0.65,
+                2.3, -2,
+                1.1, 1.1, 1,
+                0x69a36a
+            );
+        }
+
+
+        // Garden flowers
+
+        for (let j = 0; j < 25; j++) {
+
+            ball(
+
+                s,
+
+                side * (1 + j * 0.29),
+
+                0.06,
+
+                1 + Math.sin(j * 5),
+
+                0.1, 0.1, 0.1,
+
+                j % 2
+                    ? 0xffdb78
+                    : 0xffe5ef
+            );
+        }
+    }
+
+
+    // ═══════════════════════════════
+    // THE TOMB
+    // ═══════════════════════════════
+
+    const cave = ball(
+
+        s,
+
+        0, 0.08, -2,
+
+        2.48, 3, 1.45,
+
+        0xad9982
+    );
+
+
+    // Dark entrance
+
+    const opening = ball(
+
+        s,
+
+        0, 0.3, -0.85,
+
+        1.21, 1.96, 0.36,
+
+        0x362f35
+    );
+
+
+    // Large movable stone
+
+    const stone = ball(
+
+        s,
+
+        0, 1.08, -0.22,
+
+        1.36, 1.36, 0.38,
+
+        0xd2c2a6
+    );
+
+
+    // Burial cloths
+
+    const cloth = ball(
+
+        s,
+
+        0, 0.17, 0.12,
+
+        0.77, 0.16, 0.42,
+
+        0xfffaf0
+    );
+
+
+    // ─────────────────────────
+    // JESUS
+    // ─────────────────────────
+
+    const jesus = createJesus();
+
+    jesus.position.x = 3.25;
+
+    s.add(jesus);
+
+
+    // ═══════════════════════════════
+    // CHARACTER BUILDER
+    // ═══════════════════════════════
+
+    function figure(x, color) {
+
+        const g = new T.Group();
+
+        s.add(g);
+
+        g.position.x = x;
+
+
+        // Clothing
+
+        ball(
+            g,
+            0, 0.72, 0,
+            0.54, 0.86, 0.45,
+            color
+        );
+
+
+        // Head covering
+
+        ball(
+            g,
+            0, 2, -0.12,
+            0.86, 0.89, 0.73,
+            color
+        );
+
+
+        // Face
+
+        ball(
+            g,
+            0, 1.95, 0.12,
+            0.68, 0.7, 0.63,
+            0xba8054
+        );
+
+
+        for (const k of [-1, 1]) {
+
+            // Eyes
+
+            ball(
+                g,
+                k * 0.25, 2, 0.71,
+                0.06, 0.1, 0.04,
+                0x382221
+            );
+
+
+            // Eye highlights
+
+            ball(
+                g,
+                k * 0.25 - 0.015,
+                2.03, 0.75,
+                0.017, 0.019, 0.012,
+                0xffffff
+            );
+
+
+            // Blush
+
+            ball(
+                g,
+                k * 0.41, 1.84, 0.63,
+                0.08, 0.04, 0.03,
+                0xe58b77
+            );
+
+
+            // Sleeves
+
+            ball(
+                g,
+                k * 0.48, 0.93, 0.04,
+                0.15, 0.36, 0.16,
+                color
+            );
+
+
+            // Hands
+
+            ball(
+                g,
+                k * 0.49, 0.59, 0.06,
+                0.12, 0.14, 0.13,
+                0xba8054
+            );
+
+
+            // Flowing hair
+
+            ball(
+                g,
+                k * 0.59,
+                1.66, 0.03,
+                0.18, 0.57, 0.21,
+                0x493124
+            );
+        }
+
+
+        // Headband
+
+        ball(
+            g,
+            0, 2.52, 0.24,
+            0.71, 0.18, 0.52,
+            color
+        );
+
+
+        // Mouth
+
+        ball(
+            g,
+            0, 1.75, 0.74,
+            0.09, 0.025, 0.025,
+            0x73382b
+        );
+
+        return g;
+    }
+
+
+    // ─────────────────────────
+    // MARTHA OR MARY MAGDALENE
+    // ─────────────────────────
+
+    const lead = figure(
+
+        -3.25,
+
+        east
+            ? 0xbd6280
+            : 0x537f51
+    );
+
+
+    // Mary of Bethany / Lazarus
+
+    const guest = figure(
+        0,
+        0x9568a5
+    );
+
+
+    // ─────────────────────────
+    // LAZARUS'S BURIAL WRAPPINGS
+    // ─────────────────────────
+
+    const wraps = new T.Group();
+
+    guest.add(wraps);
+
+
+    for (let j = 0; j < 7; j++) {
+
+        ball(
+            wraps,
+            0,
+            0.18 + j * 0.18,
+            0,
+            0.58, 0.17, 0.5,
+            0xfff3da
+        );
+    }
+
+
+    ball(
+        wraps,
+        0, 1.93, 0.5,
+        0.72, 0.39, 0.36,
+        0xfff3da
+    );
+
+
+    // ─────────────────────────
+    // CHARACTER NAME TAGS
+    // ─────────────────────────
+
+    const tags = [
+
+        lead,
+        guest,
+        jesus
+
+    ].map(() => {
+
+        const t = document.createElement("span");
+
+        t.className = "character-label";
+
+        t.style.background = "#fff5df";
+
+        d.append(t);
+
+        return t;
+    });
+
+
+    // ═══════════════════════════════
+    // STORY-BASED VISUAL CHANGES
+    // ═══════════════════════════════
+
+    let target;
+
+
+    draw = who => {
+
+        // Recognition moment
+
+        const dawn = east && i >= 9;
+
+
+        // Change the sky
+
+        s.background = new T.Color(
+
+            east
+
+                ? (
+                    dawn
+                    ? 0xffd49c
+                    : 0x8587b1
+                )
+
+                : 0xbdd9dc
+        );
+
+
+        // Warm lighting after recognition
+
+        sun.intensity =
+            east && !dawn ? 0.65 : 2;
+
+
+        // Move the stone
+
+        stone.position.x =
+            east || i >= 10 ? 2 : 0;
+
+        stone.position.z =
+            east || i >= 10 ? -1.7 : -0.22;
+
+
+        // Burial cloth visibility
+
+        cloth.visible = east && i < 6;
+
+
+        // Mary of Bethany or Lazarus appears
+
+        guest.visible =
+
+            !east && (i === 5 || i >= 12);
+
+
+        // Remove burial wrappings
+
+        wraps.visible =
+            i === 12 || i === 13;
+
+
+        // Jesus appears in the garden
+
+        jesus.visible =
+
+            !east || (i >= 6 && i < 11);
+
+
+        // Character names during story
+
+        const names = [
+
+            M,
+
+            i === 5
+                ? "Mary of Bethany"
+                : "Lazarus",
+
+            east && !dawn
+                ? "Stranger"
+                : J
+        ];
+
+
+        // Highlight current speaker
+
+        [lead, guest, jesus].forEach((g, n) => {
+
+            g.scale.setScalar(
+
+                who === names[n] ? 1.06 : 1
+            );
+        });
+
+
+        r.render(s, c);
+
+
+        // Position the character labels
+
+        [lead, guest, jesus].forEach((g, n) => {
+
+            const t = tags[n];
+
+            const p = new T.Vector3(
+
+                g.position.x,
+
+                3.15,
+
+                0
+
+            ).project(c);
+
+
+            t.hidden = !g.visible;
+
+            t.textContent = names[n];
+
+            t.classList.toggle(
+
+                "speaking",
+
+                who === names[n]
+            );
+
+
+            t.style.left =
+                (1 + p.x) * 50 + "%";
+
+            t.style.top =
+                (1 - p.y) * 50 + "%";
+
+
+            t.style.background =
+
+                n === 0
+
+                ? (
+                    east
+                    ? "#f6bdce"
+                    : "#b7dfa5"
+                )
+
+                : n === 1
+
+                ? "#d9b9ed"
+
+                : "#f3b58d";
+        });
+
+
+        // ─────────────────────────
+        // CLICKABLE STORY OBJECTS
+        // ─────────────────────────
+
+        target =
+
+            !story[i]
+
+            ? null
+
+            : east
+
+            ? [
+
+                opening,
+                lead,
+                cloth,
+                lead,
+                lead,
+                lead,
+                lead,
+                jesus,
+                jesus,
+                jesus,
+                lead,
+                lead
+
+            ][i]
+
+            : [
+
+                jesus,
+                lead,
+                jesus,
+                lead,
+                lead,
+                jesus,
+                cave,
+                lead,
+                jesus,
+                stone,
+                jesus,
+                opening,
+                jesus,
+                guest
+
+            ][i];
+    };
+
+
+    // ═══════════════════════════════
+    // RESPONSIVE CAMERA
+    // ═══════════════════════════════
+
+    function resize() {
+
+        const w = window.innerWidth;
+
+        const h = window.innerHeight;
+
+        const H = Math.max(
+
+            10,
+
+            11 * h / w
+        );
+
+
+        c.left = -H * w / h / 2;
+
+        c.right = -c.left;
+
+        c.top = 0.42 * H;
+
+        c.bottom = -0.58 * H;
+
+
+        c.updateProjectionMatrix();
+
+        r.setSize(w, h, false);
+
+        draw(
+            q(".cana-name").textContent
+        );
+    }
+
+
+    // ─────────────────────────
+    // CLICK DETECTION
+    // ─────────────────────────
+
+    const ray = new T.Raycaster();
+
+    function hit(e) {
+
+        const b = cv.getBoundingClientRect();
+
+        ray.setFromCamera(
+
+            {
+                x: 2 * (e.clientX - b.left)
+                    / b.width - 1,
+
+                y: 1 - 2 * (e.clientY - b.top)
+                    / b.height
+            },
+
+            c
+        );
+
+        return target &&
+
+            ray.intersectObject(
+                target,
+                true
+            ).length;
+    }
+
+
+    cv.onclick = e => {
+
+        if (hit(e)) {
+
+            q("div button").click();
+        }
+    };
+
+
+    cv.onpointermove = e => {
+
+        cv.style.cursor = hit(e)
+
+            ? "pointer"
+
+            : "default";
+    };
+
+
+    resize();
+
+    window.addEventListener("resize", resize);
+
+
+    // ─────────────────────────
+    // CLEANUP
+    // ─────────────────────────
+
+    d.addEventListener("close", () => {
+
+        window.removeEventListener(
+            "resize",
+            resize
+        );
+
+        s.traverse(m => {
+
+            m.geometry?.dispose();
+
+            m.material?.dispose();
+        });
+
+        r.dispose();
+    });
+}
+
+})();

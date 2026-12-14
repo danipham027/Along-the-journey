@@ -4083,3 +4083,679 @@ draw = who => {
     }, true);
 
 })();
+
+// ══════════════════════════════════════
+// FINAL GAME POLISH
+// ══════════════════════════════════════
+
+;(() => {
+
+const $ = s => document.querySelector(s);
+
+
+// ─────────────────────────
+// VISUAL IMPROVEMENTS
+// ─────────────────────────
+
+const css = document.createElement("style");
+
+css.textContent = `
+
+    #journeyTools {
+
+        position: fixed;
+
+        right: 14px;
+        bottom: 12px;
+
+        z-index: 100;
+
+        display: flex;
+
+        gap: 8px;
+    }
+
+
+    #journeyTools button,
+    .chapterSound {
+
+        width: auto;
+
+        margin: 0;
+
+        padding: 8px 14px;
+
+        font-size: 15px;
+
+        background: #fff8e7;
+
+        box-shadow: 0 3px #af8358;
+    }
+
+
+    .chapterSound {
+
+        position: absolute;
+
+        right: 12px;
+        top: 24px;
+
+        z-index: 12;
+    }
+
+
+    #world-map {
+
+        padding-bottom: 60px;
+    }
+
+
+    /* Completed destinations */
+
+    .destination.done .location-number {
+
+        background: #366a53;
+
+        color: white;
+
+        border-color: white;
+    }
+
+
+    /* Completion screen */
+
+    #finishBook {
+
+        max-height: 90dvh;
+
+        overflow: auto;
+
+        background: linear-gradient(
+            #e2f5e5,
+            #fff9e8 45%
+        );
+    }
+
+
+    #finishBook button {
+
+        max-width: 100%;
+
+        font-size: 18px;
+    }
+
+
+    @media (max-width: 650px) {
+
+        .chapterSound {
+
+            top: 76px;
+
+            font-size: 13px;
+
+            padding: 6px;
+        }
+    }
+
+
+    /* Smooth transitions */
+
+    @media (prefers-reduced-motion: no-preference) {
+
+        dialog[open]:not(.cana-fullscreen),
+        .cana-bubble {
+
+            animation: softOpen 0.25s ease-out;
+        }
+
+        @keyframes softOpen {
+
+            from {
+
+                opacity: 0;
+
+                translate: 0 8px;
+            }
+
+            to {
+
+                opacity: 1;
+
+                translate: 0 0;
+            }
+        }
+    }
+`;
+
+document.head.append(css);
+
+
+// ══════════════════════════════════════
+// SOUND AND ENDING BUTTONS
+// ══════════════════════════════════════
+
+const tools = document.createElement("aside");
+
+tools.id = "journeyTools";
+
+tools.innerHTML = `
+
+    <button hidden>
+        ✦ Ending
+    </button>
+
+    <button class="soundKey"></button>
+
+`;
+
+document.body.append(tools);
+
+
+// ══════════════════════════════════════
+// FINAL COMPLETION SCREEN
+// ══════════════════════════════════════
+
+const end = document.createElement("dialog");
+
+end.id = "finishBook";
+
+end.setAttribute(
+
+    "aria-label",
+
+    "Journey complete"
+);
+
+end.innerHTML = `
+
+    <small>
+
+        FOUR ENCOUNTERS · JOHN 20:30–31
+
+    </small>
+
+
+    <p style="font-size:32px">
+
+        🏺　💧　🌿　🌸
+
+    </p>
+
+
+    <h2>
+
+        Your journey is complete
+
+    </h2>
+
+
+    <p>
+
+        In Cana, the servants knew where
+        the wine came from.
+
+        In Samaria, a woman invited her
+        neighbors to see for themselves.
+
+        Martha trusted before the stone moved.
+
+        Mary recognized a voice in the garden.
+
+    </p>
+
+
+    <p>
+
+        <b>
+
+            Which person would you have
+            listened to first?
+
+        </b>
+
+    </p>
+
+
+    <button>
+
+        Read the final reflection
+
+    </button>
+
+
+    <button class="about-button">
+
+        Return to map
+
+    </button>
+`;
+
+document.body.append(end);
+
+
+// Open completed journal
+
+end.querySelector("button").onclick = () => {
+
+    end.close();
+
+    $("#map-journal").click();
+
+    $("#journeyBook footer")?.scrollIntoView({
+
+        block: "start"
+    });
+};
+
+
+// Return to map
+
+end.lastElementChild.onclick = () => {
+
+    end.close();
+};
+
+
+// ══════════════════════════════════════
+// ORIGINAL BACKGROUND MUSIC
+// ══════════════════════════════════════
+
+let audio;
+
+let on = false;
+
+let timer;
+
+let beat = 0;
+
+
+// ─────────────────────────
+// CREATE A MUSICAL NOTE
+// ─────────────────────────
+
+function tone(
+
+    hz,
+
+    volume,
+
+    length,
+
+    delay = 0
+
+) {
+
+    if (!on || document.hidden) return;
+
+    const t = audio.currentTime + delay;
+
+
+    const wave = audio.createOscillator();
+
+    const gain = audio.createGain();
+
+
+    wave.frequency.value = hz;
+
+
+    // Gentle attack
+
+    gain.gain.setValueAtTime(0, t);
+
+
+    gain.gain.linearRampToValueAtTime(
+
+        volume,
+
+        t + 0.025
+    );
+
+
+    // Soft fading sound
+
+    gain.gain.exponentialRampToValueAtTime(
+
+        0.0001,
+
+        t + length
+    );
+
+
+    wave.connect(gain).connect(
+        audio.destination
+    );
+
+
+    wave.start(t);
+
+    wave.stop(t + length + 0.02);
+}
+
+
+// ─────────────────────────
+// RELAXING MELODY
+// ─────────────────────────
+
+function play() {
+
+    const k = beat++ % 16;
+
+    const note = [
+
+        0, 4, 7, 11,
+
+        9, 7, 4, null,
+
+        2, 5, 9, 7,
+
+        4, 2, 0, null
+
+    ][k];
+
+
+    if (note !== null) {
+
+        tone(
+
+            329.63 * 2 ** (note / 12),
+
+            0.035,
+
+            1.35
+        );
+    }
+
+
+    // Soft lower accompaniment
+
+    if (k % 4 === 0) {
+
+        tone(
+
+            [
+                164.81,
+                130.81,
+                146.83,
+                123.47
+
+            ][k / 4],
+
+            0.03,
+
+            2
+        );
+    }
+}
+
+
+// ─────────────────────────
+// SOUND TOGGLE
+// ─────────────────────────
+
+function label(b) {
+
+    b.textContent = on
+
+        ? "♫ Sound on"
+
+        : "♪ Sound off";
+
+
+    b.setAttribute(
+
+        "aria-pressed",
+
+        String(on)
+    );
+}
+
+label($(".soundKey"));
+
+
+// ─────────────────────────
+// BUTTON SOUND EFFECTS
+// ─────────────────────────
+
+document.addEventListener("click", e => {
+
+    const b = e.target.closest("button");
+
+    if (!b) return;
+
+
+    if (!b.matches(".soundKey")) {
+
+        return tone(
+
+            740,
+
+            0.023,
+
+            0.13
+        );
+    }
+
+
+    clearInterval(timer);
+
+
+    if (on) {
+
+        on = false;
+
+        audio.close();
+
+        audio = null;
+
+    } else {
+
+        try {
+
+            audio = new AudioContext();
+
+            audio.resume();
+
+            on = true;
+
+            play();
+
+            timer = setInterval(
+                play,
+                620
+            );
+
+        } catch {
+
+            b.textContent = "Audio unavailable";
+
+            return;
+        }
+    }
+
+
+    document.querySelectorAll(".soundKey")
+        .forEach(label);
+
+}, true);
+
+
+// ══════════════════════════════════════
+// SOUND BUTTON INSIDE EACH CHAPTER
+// ══════════════════════════════════════
+
+new MutationObserver(() => {
+
+    const d = $("dialog.cana-fullscreen[open]");
+
+    if (!d || d.querySelector(".chapterSound")) {
+
+        return;
+    }
+
+
+    const b = document.createElement("button");
+
+    b.className = "chapterSound soundKey";
+
+    label(b);
+
+    d.append(b);
+
+}).observe(
+
+    document.body,
+
+    {
+        childList: true,
+        subtree: true
+    }
+);
+
+
+// ══════════════════════════════════════
+// TRACK COMPLETED CHAPTERS
+// ══════════════════════════════════════
+
+const keys = [
+
+    "canaNote",
+
+    "samNote",
+
+    "bethanyNote",
+
+    "jerusalemNote"
+];
+
+
+let celebrated = false;
+
+
+function check() {
+
+    if (worldMap.hidden) return;
+
+
+    try {
+
+        const done = keys.map(
+
+            k => !!localStorage.getItem(k)
+        );
+
+
+        // Add completed checkmarks
+
+        document.querySelectorAll(".destination")
+
+        .forEach((b, i) => {
+
+            b.classList.toggle(
+
+                "done",
+
+                done[i]
+            );
+
+
+            b.querySelector(".location-number")
+                .textContent =
+
+                done[i]
+
+                ? "✓"
+
+                : chapters[i].number;
+        });
+
+
+        // Unlock ending
+
+        tools.firstElementChild.hidden =
+
+            !done.every(Boolean);
+
+
+        // Automatically show ending once
+
+        if (
+
+            !tools.firstElementChild.hidden &&
+
+            !celebrated &&
+
+            !localStorage.getItem("journeyShown")
+
+        ) {
+
+            celebrated = true;
+
+            tools.firstElementChild.click();
+
+            localStorage.setItem(
+
+                "journeyShown",
+
+                "yes"
+            );
+        }
+
+    } catch {}
+}
+
+
+// ─────────────────────────
+// COMPLETION MUSIC
+// ─────────────────────────
+
+tools.firstElementChild.onclick = () => {
+
+    end.showModal();
+
+
+    // Gentle victory chime
+
+    [
+        523,
+        659,
+        784,
+        1047
+
+    ].forEach((n, i) => {
+
+        tone(
+
+            n,
+
+            0.055,
+
+            1.2,
+
+            i * 0.18
+        );
+    });
+};
+
+
+// ─────────────────────────
+// CHECK PROGRESS ON MAP RETURN
+// ─────────────────────────
+
+new MutationObserver(() => {
+
+    tools.firstElementChild.hidden = true;
+
+    check();
+
+}).observe(
+
+    worldMap,
+
+    {
+        attributes: true,
+
+        attributeFilter: ["hidden"]
+    }
+);
+
+})();

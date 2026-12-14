@@ -3377,3 +3377,709 @@ draw = who => {
 }
 
 })();
+
+// ══════════════════════════════════════
+// FINAL JOURNEY JOURNAL
+// ══════════════════════════════════════
+
+;(() => {
+
+    const button =
+        document.getElementById("map-journal");
+
+
+    // Existing saved reflections
+
+    const keys = [
+
+        "canaNote",
+        "samNote",
+        "bethanyNote",
+        "jerusalemNote"
+    ];
+
+
+    // Collectible souvenirs
+
+    const gifts = [
+
+        "🏺 Stone jar",
+        "💧 Living water",
+        "🌿 Olive branch",
+        "🌸 Garden flower"
+    ];
+
+
+    // ─────────────────────────
+    // READ SAVED PROGRESS
+    // ─────────────────────────
+
+    function read() {
+
+        return keys.map(k => {
+
+            try {
+
+                return localStorage.getItem(k);
+
+            } catch {
+
+                return null;
+            }
+        });
+    }
+
+
+    // ─────────────────────────
+    // UPDATE JOURNAL COUNTER
+    // ─────────────────────────
+
+    function count() {
+
+        button.textContent =
+
+            "My Journal · " +
+
+            read().filter(Boolean).length +
+
+            "/4";
+    }
+
+    count();
+
+
+    new MutationObserver(count).observe(
+
+        worldMap,
+
+        {
+            attributes: true,
+            attributeFilter: ["hidden"]
+        }
+    );
+
+    window.addEventListener("storage", count);
+
+
+    // ═══════════════════════════════
+    // CREATE THE JOURNAL
+    // ═══════════════════════════════
+
+    const book = document.createElement("dialog");
+
+    book.id = "journeyBook";
+
+    book.setAttribute(
+
+        "aria-label",
+
+        "My journey through John"
+    );
+
+    document.body.append(book);
+
+
+    // ═══════════════════════════════
+    // JOURNAL STYLING
+    // ═══════════════════════════════
+
+    const css = document.createElement("style");
+
+    css.textContent = `
+
+        #journeyBook {
+
+            width: min(720px, 94vw);
+
+            max-height: 88dvh;
+
+            overflow: auto;
+
+            padding: clamp(16px, 4vw, 36px);
+
+            background: #fff9e9;
+
+            text-align: left;
+
+            border-radius: 35px;
+
+            border: 5px solid #fffef6;
+
+            color: #684a35;
+        }
+
+
+        #journeyBook::backdrop {
+
+            background: #354b4770;
+
+            backdrop-filter: blur(6px);
+        }
+
+
+        #journeyBook h2 {
+
+            font-family: 'Fredoka', sans-serif;
+
+            font-size: 32px;
+
+            text-align: center;
+
+            color: #714e39;
+        }
+
+
+        #journeyBook p {
+
+            font: 17px/1.55 Nunito, sans-serif;
+
+            margin: 12px 0;
+        }
+
+
+        #journeyBook details {
+
+            background: #fffef8;
+
+            border-radius: 18px;
+
+            margin: 12px 0;
+
+            padding: 16px;
+
+            border-left: 8px solid #d6ad74;
+
+            box-shadow: 0 3px 0 #eadbbd;
+        }
+
+
+        #journeyBook summary {
+
+            cursor: pointer;
+
+            font-size: 19px;
+
+            font-weight: 600;
+        }
+
+
+        #journeyBook summary:hover {
+
+            color: #a66a40;
+        }
+
+
+        #journeyBook progress {
+
+            width: 100%;
+
+            height: 22px;
+
+            margin-top: 8px;
+
+            accent-color: #55865f;
+        }
+
+
+        #journeyBook button {
+
+            font-size: 17px;
+
+            padding: 9px 20px;
+
+            width: auto;
+
+            min-width: 130px;
+        }
+
+
+        #journeyBook .shelf {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(auto-fit, minmax(114px, 1fr));
+
+            gap: 8px;
+
+            margin: 14px 0 24px;
+        }
+
+
+        #journeyBook .shelf div {
+
+            text-align: center;
+
+            padding: 12px 4px;
+
+            border-radius: 15px;
+
+            font-size: 16px;
+
+            font-weight: 500;
+
+            border: 3px solid white;
+
+            box-shadow: 0 4px 0 #d8c5a5;
+        }
+
+
+        #journeyBook footer details {
+
+            background: #fff1cc;
+
+            border-left-color: #e4ad49;
+        }
+
+
+        #journeyBook small {
+
+            display: block;
+
+            text-align: center;
+
+            color: #896e54;
+
+            margin-top: 22px;
+
+            font-size: 13px;
+        }
+    `;
+
+    document.head.append(css);
+
+
+    // ═══════════════════════════════
+    // OPEN THE JOURNAL
+    // ═══════════════════════════════
+
+    button.addEventListener("click", e => {
+
+        // Replace the previous journal interface
+
+        e.stopImmediatePropagation();
+
+
+        const notes = read();
+
+        const n = notes.filter(Boolean).length;
+
+
+        book.innerHTML = `
+
+            <h2>My Journey Through John</h2>
+
+            <button>← Map</button>
+
+
+            <strong>
+
+                ${n} of 4 reflections collected
+
+            </strong>
+
+
+            <progress
+
+                value="${n}"
+
+                max="4"
+
+                aria-label="Reflections collected">
+
+            </progress>
+
+
+            <div class="shelf"></div>
+
+
+            <main></main>
+
+
+            <footer></footer>
+
+
+            <details>
+
+                <summary>
+                    📚 Sources & Credits
+                </summary>
+
+                <p>
+
+                    <strong>Primary text</strong>
+
+                    <br><br>
+
+                    The Gospel according to John.
+                    New Revised Standard Version,
+                    in <em>The New Oxford Annotated
+                    Bible with Apocrypha</em>.
+
+                </p>
+
+                <p>
+
+                    John 2:1–11 — The Wedding at Cana
+
+                    <br>
+
+                    John 4:4–42 — The Samaritan Woman
+
+                    <br>
+
+                    John 11:17–44 — Martha and Lazarus
+
+                    <br>
+
+                    John 20:1–18 — The Empty Tomb
+
+                    <br>
+
+                    John 20:30–31 — The Purpose of the Gospel
+
+                </p>
+
+
+                <p>
+
+                    <strong>Further reading</strong>
+
+                    <br><br>
+
+                    Johnson, Luke Timothy.
+
+                    <em>
+                        The Writings of the New Testament:
+                        An Interpretation.
+                    </em>
+
+                </p>
+
+
+                <p>
+
+                    <strong>Creative project</strong>
+
+                    <br><br>
+
+                    Along the Journey
+
+                    <br>
+
+                    Created by Dani Pham
+
+                </p>
+
+
+                <p>
+
+                    The dialogue in this interactive
+                    experience is adapted from the
+                    Gospel of John. Character appearances,
+                    emotional reactions, environmental
+                    details and collectible objects are
+                    creative interpretations.
+
+                </p>
+
+
+                <p>
+
+                    The map follows the narrative order
+                    of the selected passages and is
+                    not geographically to scale.
+
+                </p>
+
+
+                <p>
+
+                    Built with Three.js, Fredoka and Nunito.
+                    Coding and drafting assistance from ChatGPT.
+
+                </p>
+
+            </details>
+
+
+            <small>
+
+                Progress is saved in this browser
+                on this device.
+
+            </small>
+
+        `;
+
+
+        // Return to map
+
+        book.querySelector("button").onclick = () => {
+
+            book.close();
+        };
+
+
+        // ═══════════════════════════
+        // COLLECTIBLE SOUVENIRS
+        // ═══════════════════════════
+
+        chapters.forEach((c, i) => {
+
+            const tile = document.createElement("div");
+
+
+            tile.style.background =
+
+                notes[i]
+
+                ? c.color
+
+                : "#eee4cf";
+
+
+            tile.textContent =
+
+                notes[i]
+
+                ? gifts[i]
+
+                : "◇ " + c.location;
+
+
+            book.querySelector(".shelf")
+                .append(tile);
+
+
+            // ─────────────────────────
+            // INDIVIDUAL JOURNAL PAGES
+            // ─────────────────────────
+
+            const page =
+                document.createElement("details");
+
+            page.style.borderColor = c.color;
+
+
+            page.innerHTML = `
+
+                <summary>
+
+                    ${notes[i] ? "✓ " : "◇ "}
+
+                    ${c.location}
+
+                    ·
+
+                    ${c.reference}
+
+                </summary>
+
+
+                <p>
+
+                    <strong>
+
+                        ${c.question}
+
+                    </strong>
+
+                </p>
+
+
+                <p></p>
+
+
+                <button>
+
+                    ${notes[i] ? "Revisit" : "Visit"}
+
+                    ${c.location}
+
+                </button>
+            `;
+
+
+            // Display collected reflection
+
+            page.querySelectorAll("p")[1]
+                .textContent =
+
+                notes[i] ||
+
+                "Answer the chapter reflection to collect this souvenir.";
+
+
+            // Revisit chapter
+
+            page.querySelector("button")
+                .onclick = () => {
+
+                    book.close();
+
+                    showChapterPreview(c);
+                };
+
+
+            book.querySelector("main")
+                .append(page);
+        });
+
+
+        // ═══════════════════════════════
+        // FINAL THEOLOGICAL REFLECTION
+        // ═══════════════════════════════
+
+        book.querySelector("footer").innerHTML =
+
+            n < 4
+
+            ? `
+
+                <details>
+
+                    <summary>
+                        🔒 Final Interpretation
+                    </summary>
+
+                    <p>
+
+                        Complete all four reflections
+                        to discover how these encounters
+                        connect to one another.
+
+                    </p>
+
+                    <p>
+
+                        ${4 - n} encounters remaining.
+
+                    </p>
+
+                </details>
+
+            `
+
+            : `
+
+                <details open>
+
+                    <summary>
+
+                        ✨ How does belief begin?
+
+                    </summary>
+
+
+                    <p>
+
+                        At Cana, the steward tastes the wine,
+                        the servants know where it came from,
+                        and the disciples believe (2:9–11).
+
+                        John gives each group a different
+                        part of the story. I wonder which
+                        group I would have joined if I had
+                        been there.
+
+                    </p>
+
+
+                    <p>
+
+                        Martha changes how I read Cana.
+
+                        The disciples believe after a sign,
+                        but Martha calls Jesus the Messiah
+                        while her brother is still in the
+                        tomb (11:27).
+
+                        She later worries about opening it
+                        (11:39). Her trust leaves room for
+                        grief and practical questions.
+
+                    </p>
+
+
+                    <p>
+
+                        In the garden, Mary Magdalene sees
+                        Jesus before she recognizes him.
+
+                        Hearing her name changes what she
+                        sees (20:14–16).
+
+                        She goes to the disciples with news
+                        of her encounter (20:18).
+
+                        The Samaritan woman also invites
+                        others into her experience, but she
+                        does it with a question (4:29).
+
+                    </p>
+
+
+                    <p>
+
+                        <strong>
+                            Whose testimony counts?
+                        </strong>
+
+                    </p>
+
+
+                    <p>
+
+                        John credits the woman's words with
+                        bringing many Samaritans to belief
+                        (4:39).
+
+                        When they later speak from their
+                        own experience (4:42), her role
+                        still matters.
+
+                        Her question made their encounter
+                        possible.
+
+                    </p>
+
+
+                    <p>
+
+                        John says these signs were written
+                        so readers might believe (20:30–31).
+
+                        That puts us in the villagers'
+                        position.
+
+                        Our own encounter with the story
+                        begins by deciding how to listen
+                        to someone else.
+
+                    </p>
+
+
+                    <p style="
+                        text-align:center;
+                        font-weight:800;
+                        color:#956534;
+                        margin-top:25px;
+                    ">
+
+                        Your journey is complete. 🌿
+
+                    </p>
+
+                </details>
+
+            `;
+
+
+        book.showModal();
+
+        book.scrollTop = 0;
+
+    }, true);
+
+})();

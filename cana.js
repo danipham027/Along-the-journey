@@ -1453,6 +1453,113 @@ function sync() {
     actors.forEach((actor, index) => {
 
         const speaking = index === speakerID;
+        // CHARACTER REACTIONS
+
+const reveal = box.querySelector(".cana-credit")
+    ?.textContent.includes("/3 perspectives");
+
+const tag = characterLabels[index];
+
+tag.querySelector(".mood")?.remove();
+
+const icon = reveal
+
+    ? ["💛", "", "😮", "✨"][index]
+
+    : index === 2 && speaking ? "💦" : "";
+
+
+// Animated reaction bubbles
+
+if (icon) {
+
+    const badge = document.createElement("span");
+
+    badge.className = "mood";
+
+    badge.textContent = icon;
+
+    badge.style.cssText = `
+        position:absolute;
+        top:115%;
+        left:88%;
+        font-size:clamp(21px,2vw,38px);
+        line-height:1;
+    `;
+
+    tag.append(badge);
+
+    if (!reduceMotion && badge.animate) {
+
+        badge.animate(
+
+            [
+                {transform:"scale(.25)"},
+                {transform:"scale(1.35)"},
+                {transform:"scale(1)"}
+            ],
+
+            {duration:450}
+        );
+    }
+}
+
+
+// Actual facial expressions
+
+if (index !== 1) {
+
+    const k = index === 2 ? 0.9 : 1;
+
+    if (!actor.userData.reaction) {
+
+        const mouth = actor.children.find(m =>
+
+            Math.abs(m.position.y - 1.7*k) < 0.001
+            && m.position.x === 0
+        );
+
+        // Servant gets a surprised mouth
+        // Mary and steward get smiles
+
+        const shape = index === 2
+
+            ? new T.SphereGeometry(
+                0.091, 16, 12
+            )
+
+            : new T.TorusGeometry(
+                0.115, 0.024, 8, 28, Math.PI
+            );
+
+        const face = part(
+
+            actor,
+
+            0, 1.72*k, 0.758*k,
+
+            k, k, k,
+
+            0x562927,
+
+            shape
+        );
+
+        face.rotation.z = Math.PI;
+
+        actor.userData.reaction = {
+            mouth,
+            face
+        };
+    }
+
+    const {mouth, face} =
+        actor.userData.reaction;
+
+    if (mouth) mouth.visible = !reveal;
+
+    face.visible = !!reveal;
+}
 
         // Only enlarge the current speaker
 

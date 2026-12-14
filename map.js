@@ -930,3 +930,1098 @@ document.getElementById("map-journal")
 
         chapterPreview.showModal();
     });
+
+    // ═══════════════════════════════════
+// CHAPTER 2 — SAMARIA
+// JOHN 4:4–42
+// ═══════════════════════════════════
+
+window.samariaScene = async function() {
+
+    const d = document.createElement("dialog");
+
+    d.className = "cana-fullscreen";
+
+    d.innerHTML = `
+
+        <button class="cana-map-button">
+            ← Map
+        </button>
+
+        <header class="cana-title">
+
+            <h2>Jacob’s Well</h2>
+
+            <span>John 4 · Samaria</span>
+
+        </header>
+
+        <section class="cana-dialogue">
+
+            <article
+                class="cana-bubble"
+                aria-live="polite">
+
+                <span class="cana-name"></span>
+
+                <p></p>
+
+                <small class="cana-credit"></small>
+
+            </article>
+
+            <div class="cana-choices"></div>
+
+        </section>
+    `;
+
+    document.body.append(d);
+
+    const q = selector => d.querySelector(selector);
+
+    q("button").onclick = () => d.close();
+
+    d.onclose = () => {
+
+        d.remove();
+
+        showWorldMap();
+    };
+
+    d.showModal();
+
+
+    // ─────────────────────────
+    // CHARACTER NAMES
+    // ─────────────────────────
+
+    const J = "Jesus";
+
+    const W = "Samaritan woman";
+
+    const V = "Villagers";
+
+
+    // ─────────────────────────
+    // COMPLETE STORY
+    // ─────────────────────────
+
+    const lines = [
+
+        [
+            J,
+
+            "Could you give me a drink?",
+
+            "7",
+
+            "Talk to the woman"
+        ],
+
+        [
+            W,
+
+            "You’re Jewish and I’m Samaritan. Why ask me for water?",
+
+            "9",
+
+            "Listen to Jesus"
+        ],
+
+        [
+            J,
+
+            "If you knew who was asking, you’d ask me for living water.",
+
+            "10",
+
+            "Examine the well"
+        ],
+
+        [
+            W,
+
+            "The well is deep. You have no bucket. Where would you get this water?",
+
+            "11–12",
+
+            "Ask Jesus"
+        ],
+
+        [
+            J,
+
+            "You’ll thirst again after drinking here. The water I give becomes a spring of eternal life.",
+
+            "13–14",
+
+            "Listen to her"
+        ],
+
+        [
+            W,
+
+            "Give me that water so I won’t have to keep coming back here!",
+
+            "15",
+
+            "Continue"
+        ],
+
+        [
+            "Narrator",
+
+            "Jesus asks her to call her husband. She says she has none. He knows she has had five husbands and the man she lives with now is not her husband.",
+
+            "16–18",
+
+            "Hear her question"
+        ],
+
+        [
+            W,
+
+            "You must be a prophet. Our ancestors worshiped on this mountain. Your people say Jerusalem. Where should we worship?",
+
+            "19–20",
+
+            "Ask Jesus"
+        ],
+
+        [
+            J,
+
+            "The hour is coming when worship won’t depend on either place. The Father seeks people who worship in spirit and truth.",
+
+            "21–24",
+
+            "Continue"
+        ],
+
+        [
+            W,
+
+            "When the Messiah comes, he’ll explain everything.",
+
+            "25",
+
+            "Listen to Jesus"
+        ],
+
+        [
+            J,
+
+            "I am he, the one speaking with you.",
+
+            "26",
+
+            "Leave the jar and go to town"
+        ],
+
+        [
+            W,
+
+            "Come and see the man who told me everything I’ve done. Could he be the Messiah?",
+
+            "28–30",
+
+            "Follow the villagers"
+        ],
+
+        [
+            "Narrator",
+
+            "Many believe because of her testimony. They invite Jesus to stay, and he spends two days with them.",
+
+            "39–41",
+
+            "Hear the villagers"
+        ],
+
+        [
+            V,
+
+            "We’ve heard him ourselves now. We know he’s the Savior of the world.",
+
+            "42",
+
+            "Reflect"
+        ],
+
+        [
+            "Your reflection",
+
+            "Whose words first moved the villagers to seek Jesus?",
+
+            "39–42"
+        ]
+    ];
+
+
+    // ─────────────────────────
+    // DIALOGUE ENGINE
+    // ─────────────────────────
+
+    let i = 0;
+
+    let paint = () => {};
+
+    function show() {
+
+        const [name, text, verse, next] = lines[i];
+
+        q(".cana-name").textContent = name;
+
+        q(".cana-name").style.background =
+
+            name === W ? "#ffbf99" :
+
+            name === V ? "#b7dfa5" :
+
+            name === J ? "#f3b58d" :
+
+            "#a8dff5";
+
+
+        q("p").textContent = text;
+
+
+        q("small").textContent =
+
+            "John 4:" + verse + " · " +
+
+            (
+                i < 14
+
+                ? "Adapted retelling"
+
+                : i === 14
+
+                ? "Reflection"
+
+                : "Interpretation"
+            );
+
+
+        const row = q("div");
+
+        row.replaceChildren();
+
+
+        // Reflection options
+
+        const choices = next
+
+            ? [next]
+
+            : [
+                "The woman’s",
+                "Jesus’s",
+                "Both equally"
+            ];
+
+
+        for (const label of choices) {
+
+            const b = document.createElement("button");
+
+            b.textContent = label;
+
+            b.onclick = () => {
+
+                if (i === 15) {
+
+                    d.close();
+
+                    return;
+                }
+
+
+                // ─────────────────────────
+                // SAVE THE REFLECTION
+                // ─────────────────────────
+
+                if (i === 14) {
+
+                    const note =
+
+                        "You chose “" + label + ".” " +
+
+                        "John 4:39 credits the woman’s testimony first. " +
+
+                        "In verse 42 the villagers speak from their own experience. " +
+
+                        "Her question gave them a reason to go and listen, even before she sounded certain.";
+
+
+                    try {
+
+                        localStorage.setItem(
+                            "samNote",
+                            note
+                        );
+
+                    } catch {}
+
+
+                    lines[15] = [
+
+                        "Whose testimony matters?",
+
+                        note,
+
+                        "39–42",
+
+                        "Return to map"
+                    ];
+                }
+
+                i++;
+
+                show();
+            };
+
+            row.append(b);
+        }
+
+        q("section").scrollTop = 0;
+
+        row.firstChild.focus({
+            preventScroll: true
+        });
+
+        paint();
+    }
+
+    show();
+
+
+    // ═══════════════════════════════════
+    // 3D ENVIRONMENT
+    // ═══════════════════════════════════
+
+    const T = await import(
+        "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+    );
+
+    const { createJesus } = await import(
+        "./characters.js"
+    );
+
+    if (!d.open) return;
+
+
+    const s = new T.Scene();
+
+    const c = new T.OrthographicCamera(
+        -6, 6, 3, -3, 0.1, 80
+    );
+
+    const r = new T.WebGLRenderer({
+        antialias: true
+    });
+
+    const cv = r.domElement;
+
+    d.prepend(cv);
+
+
+    // Blue afternoon sky
+
+    s.background = new T.Color(0xa6dff7);
+
+    c.position.set(0, 6, 18);
+
+    c.lookAt(0, 1, 0);
+
+
+    // Sunlight
+
+    s.add(
+
+        new T.HemisphereLight(
+
+            0xfff9ee,
+
+            0xffd8bf,
+
+            2
+        )
+    );
+
+    const sun = new T.DirectionalLight(
+        0xffefd3,
+        2
+    );
+
+    sun.position.set(-3, 6, 5);
+
+    s.add(sun);
+
+
+    // ─────────────────────────
+    // OBJECT CREATION
+    // ─────────────────────────
+
+    function part(
+
+        g,
+
+        x, y, z,
+
+        w, h, l,
+
+        color,
+
+        geo = new T.SphereGeometry(1, 20, 14)
+
+    ) {
+
+        const m = new T.Mesh(
+
+            geo,
+
+            new T.MeshStandardMaterial({
+                color
+            })
+        );
+
+        m.position.set(x, y, z);
+
+        m.scale.set(w, h, l);
+
+        g.add(m);
+
+        return m;
+    }
+
+
+    const cube = new T.BoxGeometry();
+
+
+    // ─────────────────────────
+    // SANDY GROUND
+    // ─────────────────────────
+
+    part(
+
+        s,
+
+        0, -0.1, 0,
+
+        70, 0.2, 19,
+
+        0xf3cf91,
+
+        cube
+    );
+
+
+    // ─────────────────────────
+    // HILLS AND VILLAGE
+    // ─────────────────────────
+
+    for (let x = -12; x <= 12; x += 4) {
+
+        // Green hills
+
+        part(
+            s,
+            x, -0.6, -8,
+            5, 1.65, 3,
+            0x96bf76
+        );
+
+
+        // Sandstone walls
+
+        part(
+            s,
+            x, 1, -5,
+            1.8, 2, 1.7,
+            0xffe3b4,
+            cube
+        );
+
+
+        // Terracotta roofs
+
+        part(
+            s,
+            x, 2, -5,
+            2, 0.23, 2,
+            0xc5724a,
+            cube
+        );
+
+
+        // Wooden doors
+
+        part(
+            s,
+            x, 0.6, -4.1,
+            0.56, 1.2, 0.1,
+            0x895538,
+            cube
+        );
+    }
+
+
+    // ─────────────────────────
+    // OLIVE TREES
+    // ─────────────────────────
+
+    for (const x of [-8, -5.8, 5.8, 8]) {
+
+        part(
+            s,
+            x, 0.8, -1,
+            0.2, 1.6, 0.2,
+            0x966342,
+            cube
+        );
+
+        part(
+            s,
+            x, 2, -1,
+            1, 1, 0.85,
+            0x6fa86a
+        );
+
+        part(
+            s,
+            x - 0.5, 1.8, -1,
+            0.75, 0.75, 0.7,
+            0x84bc70
+        );
+
+        part(
+            s,
+            x + 0.5, 1.8, -1,
+            0.75, 0.75, 0.7,
+            0x75b572
+        );
+    }
+
+
+    // ─────────────────────────
+    // CHARACTER BUILDER
+    // ─────────────────────────
+
+    function person(x, color) {
+
+        const a = new T.Group();
+
+        a.position.x = x;
+
+        s.add(a);
+
+
+        // Robe
+
+        part(
+            a,
+            0, 0.66, 0,
+            1, 1, 1,
+            color,
+
+            new T.CylinderGeometry(
+                0.34,
+                0.56,
+                1.32,
+                24
+            )
+        );
+
+
+        // Hair
+
+        part(
+            a,
+            0, 2, -0.13,
+            0.82, 0.84, 0.7,
+            0x452b24
+        );
+
+
+        // Face
+
+        part(
+            a,
+            0, 1.93, 0.13,
+            0.68, 0.7, 0.62,
+            0xb87550
+        );
+
+
+        for (const k of [-1, 1]) {
+
+            // Eyes
+
+            part(
+                a,
+                k * 0.25, 2, 0.71,
+                0.06, 0.1, 0.04,
+                0x332021
+            );
+
+
+            // Eye highlights
+
+            part(
+                a,
+                k * 0.25 - 0.014,
+                2.035,
+                0.75,
+                0.018, 0.019, 0.012,
+                0xffffff
+            );
+
+
+            // Blush
+
+            part(
+                a,
+                k * 0.41, 1.84, 0.64,
+                0.08, 0.04, 0.03,
+                0xea9071
+            );
+
+
+            // Arms
+
+            part(
+                a,
+                k * 0.45, 0.9, 0,
+                0.16, 0.37, 0.2,
+                color
+            );
+
+
+            // Hands
+
+            part(
+                a,
+                k * 0.48, 0.59, 0.04,
+                0.12, 0.14, 0.13,
+                0xb87550
+            );
+        }
+
+
+        // Head covering
+
+        part(
+            a,
+            0, 2.54, 0.24,
+            0.73, 0.18, 0.52,
+            color
+        );
+
+
+        // Mouth
+
+        part(
+            a,
+            0, 1.75, 0.74,
+            0.09, 0.026, 0.02,
+            0x69372b
+        );
+
+        return a;
+    }
+
+
+    // ─────────────────────────
+    // JESUS
+    // ─────────────────────────
+
+    const jesus = createJesus();
+
+    jesus.position.x = 2.8;
+
+    s.add(jesus);
+
+
+    // ─────────────────────────
+    // SAMARITAN WOMAN
+    // ─────────────────────────
+
+    const woman = person(-2.8, 0xce6144);
+
+
+    // Long hair and golden earrings
+
+    for (const side of [-1, 1]) {
+
+        part(
+            woman,
+            side * 0.63,
+            1.61,
+            -0.06,
+            0.19, 0.65, 0.3,
+            0x452b24
+        );
+
+        part(
+            woman,
+            side * 0.67,
+            1.72,
+            0.22,
+            0.065, 0.10, 0.065,
+            0xffcd65
+        );
+    }
+
+
+    // Golden belt
+
+    part(
+        woman,
+        0, 0.72, 0,
+        0.47, 0.06, 0.47,
+        0xf8bd68
+    );
+
+
+    // ─────────────────────────
+    // VILLAGERS
+    // ─────────────────────────
+
+    const a = person(-0.9, 0x527e72);
+
+    const b = person(0.9, 0x8967ae);
+
+
+    // ─────────────────────────
+    // JACOB'S WELL
+    // ─────────────────────────
+
+    const well = new T.Group();
+
+    s.add(well);
+
+
+    // Individual stone bricks
+
+    for (let n = 0; n < 36; n++) {
+
+        const angle =
+
+            n * Math.PI / 6 +
+
+            Math.floor(n / 12) * Math.PI / 12;
+
+
+        const stone = part(
+
+            well,
+
+            Math.sin(angle),
+
+            0.18 + 0.36 * Math.floor(n / 12),
+
+            Math.cos(angle),
+
+            0.55, 0.35, 0.24,
+
+            n % 2 ? 0xd7b790 : 0xecd2a8,
+
+            cube
+        );
+
+        stone.rotation.y = angle;
+    }
+
+
+    // Blue water inside the well
+
+    part(
+        well,
+        0, 0.93, 0,
+        0.92, 0.04, 0.92,
+        0x44b5db
+    );
+
+
+    // ─────────────────────────
+    // CLAY WATER JAR
+    // ─────────────────────────
+
+    const jar = part(
+
+        s,
+
+        -1.64, 0.42, 1,
+
+        0.34, 0.47, 0.34,
+
+        0xbe603d
+    );
+
+    part(
+        jar,
+        0, 0.9, 0,
+        0.68, 0.14, 0.68,
+        0x753629
+    );
+
+
+    // ─────────────────────────
+    // CHARACTER NAME TAGS
+    // ─────────────────────────
+
+    const tags = [W, V, J].map(name => {
+
+        const t = document.createElement("span");
+
+        t.className = "character-label";
+
+        t.textContent = name;
+
+        t.style.background =
+
+            name === W ? "#ffbf99" :
+
+            name === V ? "#b7dfa5" :
+
+            "#f3b58d";
+
+        d.append(t);
+
+        return t;
+    });
+
+
+    // ─────────────────────────
+    // INTERACTIVE SCENE
+    // ─────────────────────────
+
+    const ray = new T.Raycaster();
+
+    let active = [];
+
+
+    paint = () => {
+
+        // At the well
+
+        well.visible = i < 11;
+
+        jar.visible = i < 11;
+
+
+        // The woman goes to town
+
+        a.visible = i >= 11;
+
+        b.visible = i >= 11;
+
+        jesus.visible = i !== 11;
+
+
+        // Current speaker
+
+        const speaker = lines[i][0];
+
+
+        [woman, jesus, a, b].forEach((m, n) => {
+
+            const speaking =
+                [W, J, V, V][n] === speaker;
+
+            m.scale.setScalar(
+                speaking ? 1.08 : 1
+            );
+        });
+
+
+        r.render(s, c);
+
+
+        // Update character labels
+
+        tags.forEach((t, n) => {
+
+            const p = new T.Vector3(
+
+                (n - 1) * 2.8,
+
+                3.14,
+
+                0
+
+            ).project(c);
+
+
+            t.hidden =
+
+                (n === 1 && !a.visible) ||
+
+                (n === 2 && !jesus.visible);
+
+
+            t.style.left =
+                (p.x + 1) * 50 + "%";
+
+            t.style.top =
+                (1 - p.y) * 50 + "%";
+
+
+            t.classList.toggle(
+
+                "speaking",
+
+                speaker === t.textContent
+            );
+        });
+
+
+        // Clickable objects for each stage
+
+        active =
+
+            i >= 14 ? [] :
+
+            i === 2 ? [well] :
+
+            i === 10 ? [jar] :
+
+            i === 11 ? [a, b] :
+
+            i === 12 ? [a, b] :
+
+            i === 13 ? [a, b] :
+
+            [woman, jesus];
+    };
+
+
+    // ─────────────────────────
+    // RESPONSIVE CAMERA
+    // ─────────────────────────
+
+    function resize() {
+
+        const w = window.innerWidth;
+
+        const h = window.innerHeight;
+
+        const H = Math.max(
+            10,
+            10 * h / w
+        );
+
+        c.left = -H * w / h / 2;
+
+        c.right = -c.left;
+
+        c.top = 0.41 * H;
+
+        c.bottom = -0.59 * H;
+
+        c.updateProjectionMatrix();
+
+        r.setSize(w, h, false);
+
+        paint();
+    }
+
+
+    // ─────────────────────────
+    // CLICK DETECTION
+    // ─────────────────────────
+
+    function hit(e) {
+
+        const rect = cv.getBoundingClientRect();
+
+        ray.setFromCamera(
+
+            {
+                x: 2 * (e.clientX - rect.left)
+                    / rect.width - 1,
+
+                y: 1 - 2 * (e.clientY - rect.top)
+                    / rect.height
+            },
+
+            c
+        );
+
+        return ray.intersectObjects(
+            active,
+            true
+        ).length;
+    }
+
+
+    cv.onpointermove = e => {
+
+        cv.style.cursor =
+            hit(e) ? "pointer" : "default";
+    };
+
+
+    cv.onclick = e => {
+
+        if (hit(e)) {
+
+            q("div button").click();
+        }
+    };
+
+
+    resize();
+
+    window.addEventListener("resize", resize);
+
+
+    // ─────────────────────────
+    // CLEANUP
+    // ─────────────────────────
+
+    d.addEventListener("close", () => {
+
+        window.removeEventListener(
+            "resize",
+            resize
+        );
+
+        s.traverse(m => {
+
+            m.geometry?.dispose();
+
+            m.material?.dispose();
+        });
+
+        r.dispose();
+    });
+};
+
+
+// ═══════════════════════════════════
+// SAMARIA JOURNAL ENTRY
+// ═══════════════════════════════════
+
+document.getElementById("map-journal")
+    .addEventListener("click", () => {
+
+        try {
+
+            const note =
+                localStorage.getItem("samNote");
+
+            if (note) {
+
+                const p = document.createElement("p");
+
+                p.textContent = note;
+
+                chapterPreview
+                    .querySelectorAll("div")[1]
+                    .append(p);
+            }
+
+        } catch {}
+    });

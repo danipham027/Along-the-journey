@@ -2983,7 +2983,88 @@ async function garden(east) {
     let target;
 
 
-    draw = who => {
+  // TWO ANGELS AT THE EMPTY TOMB
+
+const angels = east ? [-1, 1].map(side => {
+
+    const angel = figure(
+        side * 1.05,
+        0xfffdf4
+    );
+
+    angel.position.z = 0.42;
+
+    angel.rotation.y = -side * 0.22;
+
+    angel.scale.setScalar(0.73);
+
+
+    // White wings
+
+    for (const k of [-1, 1]) {
+
+        const wing = ball(
+
+            angel,
+
+            k * 0.72, 1.15, -0.24,
+
+            0.33, 0.78, 0.17,
+
+            0xfffaff
+        );
+
+        wing.rotation.z = -k * 0.55;
+
+
+        // Folded robes
+
+        ball(
+
+            angel,
+
+            k * 0.21, 0.36, 0.39,
+
+            0.24, 0.24, 0.43,
+
+            0xfffdf4
+        );
+    }
+
+
+    // Golden halo
+
+    const halo = new T.Mesh(
+
+        new T.TorusGeometry(
+            0.49, 0.048, 10, 40
+        ),
+
+        new T.MeshBasicMaterial({
+            color: 0xffda66
+        })
+    );
+
+    halo.rotation.x = Math.PI / 2;
+
+    halo.position.y = 3.06;
+
+    angel.add(halo);
+
+    return angel;
+
+}) : [];
+
+
+// UPDATE STORY VISUALS
+
+draw = who => {
+
+    angels.forEach(angel => {
+
+        angel.visible = i === 4 || i === 5;
+
+    });
 
         // Recognition moment
 
